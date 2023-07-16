@@ -12,7 +12,7 @@ The default configuration applies a random offset to each player. Their offset c
 
 # Offset Providers
 
-The main configuration for CoordinateOffset is done through "Offset Providers" in `plugins/CoordinateOffset/config.yml`. In this file, you can configure any number of Offset Providers and apply them per-player, per-world, and more. Let's look at the set of Offset Providers provided in the default-generated `config.yml`:
+The main configuration for CoordinateOffset is through "Offset Providers" in `plugins/CoordinateOffset/config.yml`. In this file, you can configure any number of Offset Providers and apply them per-player, per-world, and more. Let's look at the set of Offset Providers provided in the default-generated `config.yml`:
 
 ```yaml
 offsetProviders:
@@ -51,9 +51,9 @@ Each provider consists of a few elements:
 * The provider class (`ConstantOffsetProvider`, `RandomOffsetProvider`, `ZeroAtLocationOffsetProvider`)
 * Configurations to apply to the provider class
 
-You are allowed to define as many Offset Providers in this section as you want. Note that these providers will not be active unless you configure them to be applied: See [Applying Offset Providers](#applying-offset-providers) below.
+You are allowed to define as many Offset Providers in this section as you want. Note that **these providers will not be active unless you configure them to be applied**: See [Applying Offset Providers](#applying-offset-providers) below.
 
-The plugin offers 3 basic ways to define an Offset Provider:
+The plugin offers 3 basic classes to define an Offset Provider:
 
 ## ConstantOffsetProvider
 The Constant Offset Provider class is the most basic way to define a static offset. There are only two configuration keys for Constant Offset Providers:
@@ -64,11 +64,11 @@ The Constant Offset Provider class is the most basic way to define a static offs
 
 :warning: **Both offset values MUST be evenly divisible by 16!** Offsets need to align with chunk boundaries.
 
-Remember that these numbers are **subtracted** from players' real coordinates.
+Remember that these numbers will **subtracted** from players' real coordinates.
 
 As used in the default configuration, you can create a provider that uses offset components of 0 to behave as "no offset" - that is, players will be able to see their real, unshifted coordinates.
 
-### Use cases for ConstantOffsetProvider
+Example use cases for ConstantOffsetProvider:
 * You want to shift the entire world so that players see the spawn point at (0, 0).
 * You want to groups of players to be able to share coordinates within their group, but not leak those coordinates to other groups (each group uses a different constant offset).
 
@@ -81,10 +81,18 @@ The Random Offset Provider class generates a random offset for each player. This
 | `resetOnDistantTeleport` | boolean | If true, each player's random offset will be re-rolled whenever they teleport a far distance away. The minimum distance they must teleport is `2050 blocks` (the amount at which teleport packets are guaranteed to be [absolute](https://wiki.vg/Protocol#Synchronize_Player_Position)) and cannot currently be configured. |
 | `persistent` | boolean | If true, players will have the same offset even after they quit and rejoin, and across server restarts. |
 | `persistenceKey` | string | This is a unique identifier used to save players' persistent offset. It only has an effect when `persistent=true`. See [Using Persistence](#using-persistence). |
-| `worldAlignment` | List | Configuration for aligning worlds to use the same offset. See [Using World Alignment](#using-world-alignment). |
+| `randomBound` | integer | The maximum possible X or Z value of a randomly-generated offset. Offsets will be within the range `(-randomBound, randomBound)`. |
+| `worldAlignment` | List | Configuration for aligning worlds to use the linked offsets. See [Using World Alignment](#using-world-alignment). |
+
+Each world has its own independently-generated random offset. These offsets will only be linked together by using `worldAlignment` rules.
+
+Example use cases for RandomOffsetProvider:
+* You want to prevent players from sharing coordinates, while still allowing them to use their own coordinates for navigation, world-map mods, and waypoints. (`persistent=true`, `resetOn*=false`)
+* You want to buff in-game Death Compasses by shuffling coordinates when a player dies, preventing them from using "death point" mods. (`persistent=true`, `resetOnDeath=true`, `resetOn*=false`)
+* You want to completely negate the ability to use coordinates, in conjunction with `/gamerule reducedDebugInfo`, by randomizing the offset as frequently as possible. (`persistent=false`, `resetOn*=true`)
 
 ### Using Persistence
-When persistence is enabled, each player's random offsets are saved within their NBT data. You can use a tool like NBTExplorer to modify these offsets, or delete them so that they will be re-rolled.
+When `persistent` is enabled, each player's random offsets are saved within their NBT data. You can use a tool like NBTExplorer to modify these offsets, or delete them so that they will be re-rolled.
 
 Offsets are stored at the following location in player NBT, which is stored within `<main world folder>/playerdata`:
 ```
@@ -95,6 +103,19 @@ This NBT entry acts like a Map, where "keys" are world names and "values" are of
 [[https://github.com/joshuaprince/CoordinateOffset/blob/master/.github/img/persistence-nbt.png|alt=NBTExplorer screenshot]]
 
 :warning: **If you change `persistenceKey` on a provider, all players who previously had a persistent offset will generate a new offset the next time they log in.** The provider will **only** load saved offsets that have a matching persistence key.
+
+## ZeroAtLocationOffsetProvider
+The Zero at Location Offset Provider class always generates an offset equal to the player's coordinates when the offset is generated. This means that players will see themselves at reasonably-sized coordinates while still not seeing their real coordinates.
+| Key | Type | Description |
+| --- | ---- | ----------- |
+| resetOnDeath | boolean | If true, each player's coordinate system will be re-centered on their spawn point after they die. |
+| resetOnWorldChange | boolean | If true, each player's coordinate system will be re-centered on the place where they first enter a world whenever their world changes. |
+| `resetOnDistantTeleport` | boolean | If true, each player's coordinate system will be re-centered whenever they teleport a far distance away. The minimum distance they must teleport is `2050 blocks` (the amount at which teleport packets are guaranteed to be [absolute](https://wiki.vg/Protocol#Synchronize_Player_Position)) and cannot currently be configured. |
+| `worldAlignment` | List | Configuration for aligning worlds to use the linked offsets. See [Using World Alignment](#using-world-alignment). |
+
+Example use cases for ZeroAtLocationOffsetProvider:
+* You want to obfuscate coordinates between players and across sessions, but you don't want players to see their coordinates at the absurdly high values generated by the Random provider.
+* You want to buff in-game Death Compasses by re-centering coordinates when a player dies, preventing them from using "death point" mods. (`resetOnDeath=true`)
 
 # Applying Offset Providers
 
