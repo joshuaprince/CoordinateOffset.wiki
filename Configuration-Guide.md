@@ -1,0 +1,132 @@
+This guide describes how to configure CoordinateOffset to apply "offsets" to each player.
+
+# Offsets
+
+An "offset" refers to a specific shift of a player's X- and Z-coordinate that will be applied to every packet sent to that player. For example, the plugin might apply an offset of `[x=1600, z=-128]` to a player named `SomePlayer`. When `SomePlayer` joins the server, this is what they will see:
+
+* `SomePlayer` spawns at the Overworld spawn point, which is located at `(100, 100)`. They press F3, and the coordinates they see are `(-1500, 228)`.
+* `SomeAdmin`, who is an operator on the server, has no offset. They teleport to `SomePlayer`. When `SomeAdmin` presses F3, the coordinates they see are the "real" coordinates of the world: `(100, 100)`.
+* `SomePlayer` and `SomeAdmin` both see the same world, and see each other. The only difference is the numbers they see in the F3 menu.
+
+The default configuration applies a random offset to each player. Their offset changes every time they quit and re-join the server. However, there is much more flexibility for calculating and changing these offsets. This flexibility is configured through "Offset Providers".
+
+# Offset Providers
+
+The main configuration for CoordinateOffset is done through "Offset Providers" in `plugins/CoordinateOffset/config.yml`. In this file, you can configure any number of Offset Providers and apply them per-player, per-world, and more. Let's look at the set of Offset Providers provided in the default-generated `config.yml`:
+
+```yaml
+offsetProviders:
+  constant:
+    class: ConstantOffsetProvider
+    offsetX: 1024
+    offsetZ: 1024
+
+  disabled:
+    class: ConstantOffsetProvider
+    offsetX: 0
+    offsetZ: 0
+
+  random:
+    class: RandomOffsetProvider
+    resetOnRespawn: false
+    resetOnWorldChange: false
+    resetOnDistantTeleport: false
+    persistent: false
+    persistenceKey: default
+    worldAlignment:
+      - world:world_nether:8
+    randomBound: 100000
+
+  zeroAtLocation:
+    class: ZeroAtLocationOffsetProvider
+    resetOnRespawn: false
+    resetOnWorldChange: false
+    resetOnDistantTeleport: false
+    worldAlignment:
+      - world:world_nether:8
+```
+
+Each provider consists of a few elements:
+* A name for the provider (`constant`, `disabled`, `random`, `zeroAtLocation`)
+* The provider class (`ConstantOffsetProvider`, `RandomOffsetProvider`, `ZeroAtLocationOffsetProvider`)
+* Configurations to apply to the provider class
+
+You are allowed to define as many Offset Providers in this section as you want. Note that these providers will not be active unless you configure them to be applied: See [Applying Offset Providers](#applying-offset-providers) below.
+
+The plugin offers 3 basic ways to define an Offset Provider:
+
+## ConstantOffsetProvider
+The Constant Offset Provider class is the most basic way to define a static offset. There are only two configuration keys for Constant Offset Providers:
+| Key | Type | Description |
+| --- | ---- | ----------- |
+| `offsetX` | integer | The X-component of the offset that will always be created from this provider. |
+| `offsetZ` | integer | The Z-component of the offset that will always be created from this provider. |
+
+:warning: **Both offset values MUST be evenly divisible by 16!** Offsets need to align with chunk boundaries.
+
+Remember that these numbers are **subtracted** from players' real coordinates.
+
+As used in the default configuration, you can create a provider that uses offset components of 0 to behave as "no offset" - that is, players will be able to see their real, unshifted coordinates.
+
+### Use cases for ConstantOffsetProvider
+* You want to shift the entire world so that players see the spawn point at (0, 0).
+* You want to groups of players to be able to share coordinates within their group, but not leak those coordinates to other groups (each group uses a different constant offset).
+
+## RandomOffsetProvider
+The Random Offset Provider class generates a random offset for each player. This random offset can be kept constant for the same player, or re-rolled frequently to prevent coordinates from being useful.
+| Key | Type | Description |
+| --- | ---- | ----------- |
+| `resetOnDeath` | boolean | If true, each player's random offset will be re-rolled whenever they respawn after dying. |
+| `resetOnWorldChange` | boolean | If true, each player's random offset will be re-rolled whenever they enter a different world for any reason (e.g. using a portal, teleporting). |
+| `resetOnDistantTeleport` | boolean | If true, each player's random offset will be re-rolled whenever they teleport a far distance away. The minimum distance they must teleport is `2050 blocks` (the amount at which teleport packets are guaranteed to be [absolute](https://wiki.vg/Protocol#Synchronize_Player_Position)) and cannot currently be configured. |
+| `persistent` | boolean | If true, players will have the same offset even after they quit and rejoin, and across server restarts. |
+| `persistenceKey` | string | This is a unique identifier used to save players' persistent offset. It only has an effect when `persistent=true`. See [Using Persistence](#using-persistence). |
+| `worldAlignment` | List | Configuration for aligning worlds to use the same offset. See [Using World Alignment](#using-world-alignment). |
+
+### Using Persistence
+When persistence is enabled, each player's random offsets are saved within their NBT data. You can use a tool like NBTExplorer to modify these offsets, or delete them so that they will be re-rolled.
+
+Offsets are stored at the following location in player NBT, which is stored within `<main world folder>/playerdata`:
+```
+BukkitValues:coordinateoffset.random-persistence.<persistenceKey>
+```
+This NBT entry acts like a Map, where "keys" are world names and "values" are offsets. 
+
+[[https://github.com/joshuaprince/CoordinateOffset/blob/master/.github/img/persistence-nbt.png|alt=NBTExplorer screenshot]]
+
+:warning: **If you change `persistenceKey` on a provider, all players who previously had a persistent offset will generate a new offset the next time they log in.** The provider will **only** load saved offsets that have a matching persistence key.
+
+# Applying Offset Providers
+
+# Using World Alignment
+One potential downside of obfuscating coordinates is that it can make multiworld scenarios difficult to navigate. For example, the Nether is commonly used for fast travel because one block of movement in the Nether will translate to eight blocks in the Overworld. Linking up Nether portals often involves coordinate conversions, by multiplying or dividing by 8.
+
+**World Alignment** is an optional provider configuration for `RandomOffsetProvider` and `ZeroAtLocationOffsetProvider`. It allows you to specify a list of world pairs that use linked coordinate systems. The default on each of these providers will behave predictably with the Vanilla behavior of the Overworld and Nether:
+```yaml
+    worldAlignment:
+      - world:world_nether:8
+```
+With this config, any player who enters `world_nether` while they already have an offset for `world` will receive an offset that is 1/8th of their offset in `world`. Likewise, any player who enters `world` while they already have an offset for `world_nether` will receive an offset that is 8 times larger than their offset in `world_nether`. This means that players are fully able to use any coordinate translation techniques on the coordinates that they see, as if the offset were not configured at all.
+
+If you have multiple sets of worlds, or worlds using different names than the defaults, you can add any number of pairs to this list:
+```yaml
+    worldAlignment:
+      - spawnworld:spawnworld_nether:8
+      - premiumworld:premiumworld_nether:8
+```
+
+If you have worlds that link coordinates 1:1 (meaning that there is no scaling), you can use a scale factor of 1:
+```yaml
+    worldAlignment:
+      - world:world_parallel:1
+```
+
+If you use Multiverse-NetherPortals scaling, you can match different scaling factors per world. Note that you need to list all possible pairs of worlds that someone might travel between:
+```yaml
+    worldAlignment:
+      - world:world_nether:8
+      - world_nether:world_supernether:8
+      - world:world_supernether:64
+```
+
+:warning: Scale factors must be a power of two (1, 2, 4, 8, 16...).
