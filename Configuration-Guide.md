@@ -154,6 +154,8 @@ One potential downside of obfuscating coordinates is that it can make multiworld
 ```
 With this config, any player who enters `world_nether` while they already have an offset for `world` will receive an offset that is 1/8th of their offset in `world`. Likewise, any player who enters `world` while they already have an offset for `world_nether` will receive an offset that is 8 times larger than their offset in `world_nether`. This means that players are fully able to use any coordinate translation techniques on the coordinates that they see, as if the offset were not configured at all.
 
+:warning: Be sure to **disable** the provider's `resetOnWorldChange` setting, or world alignment will not work at all since the offsets do not persist across worlds.
+
 If you have multiple sets of worlds, or worlds using different names than the defaults, you can add any number of pairs to this list:
 ```yaml
     worldAlignment:
