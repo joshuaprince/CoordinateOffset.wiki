@@ -108,8 +108,8 @@ This NBT entry acts like a Map, where "keys" are world names and "values" are of
 The Zero at Location Offset Provider class always generates an offset equal to the player's coordinates when the offset is generated. This means that players will see themselves at reasonably-sized coordinates while still not seeing their real coordinates.
 | Key | Type | Description |
 | --- | ---- | ----------- |
-| resetOnDeath | boolean | If true, each player's coordinate system will be re-centered on their spawn point after they die. |
-| resetOnWorldChange | boolean | If true, each player's coordinate system will be re-centered on the place where they first enter a world whenever their world changes. |
+| `resetOnDeath` | boolean | If true, each player's coordinate system will be re-centered on their spawn point after they die. |
+| `resetOnWorldChange` | boolean | If true, each player's coordinate system will be re-centered on the place where they first enter a world whenever their world changes. |
 | `resetOnDistantTeleport` | boolean | If true, each player's coordinate system will be re-centered whenever they teleport a far distance away. The minimum distance they must teleport is `2050 blocks` (the amount at which teleport packets are guaranteed to be [absolute](https://wiki.vg/Protocol#Synchronize_Player_Position)) and cannot currently be configured. |
 | `worldAlignment` | List | Configuration for aligning worlds to use the linked offsets. See [Using World Alignment](#using-world-alignment). |
 
@@ -118,6 +118,30 @@ Example use cases for ZeroAtLocationOffsetProvider:
 * You want to buff in-game Death Compasses by re-centering coordinates when a player dies, preventing them from using "death point" mods. (`resetOnDeath=true`)
 
 # Applying Offset Providers
+After creating or configuring your Offset Providers, you must apply them for them to take effect. There are a few ways to do this:
+
+### Default
+Unless otherwise specified, players will use the Offset Provider specified in `defaultOffsetProvider`.
+
+### Configuration Overrides
+You can optionally define a list of override rules in the configuration key `offsetProviderOverrides`. Overrides look like this:
+```yaml
+offsetProviderOverrides:
+  - provider: constant
+    world: world
+  - provider: zeroAtLocation
+    playerUuid: 00000000-0000-0000-0000-000000000000
+```
+Override rules are processed in the order they are listed in the config. The first override for which **all** optional keys match the offset context will be selected. If no overrides match, the Default Offset Provider will be selected.
+
+| Rule Name | Effect |
+| --------- | ------ |
+| `provider` | **(Required)** Name of the provider configured in `offsetProviders` that any matches to this rule will use. |
+| `world` | Filter this rule to a specific world by name (e.g. `world`, `world_nether`, `world_the_end` by default) |
+| `playerUuid` | Filter this rule to only apply to a specific player. You can determine a player's UUID [here](https://mcuuid.net/). |
+
+### LuckPerms Meta
+If you use LuckPerms, you can directly select a provider for a LuckPerms player or group through [Meta](https://luckperms.net/wiki/Prefixes,-Suffixes-&-Meta#meta). TODO
 
 # Using World Alignment
 One potential downside of obfuscating coordinates is that it can make multiworld scenarios difficult to navigate. For example, the Nether is commonly used for fast travel because one block of movement in the Nether will translate to eight blocks in the Overworld. Linking up Nether portals often involves coordinate conversions, by multiplying or dividing by 8.
