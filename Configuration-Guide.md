@@ -130,6 +130,7 @@ offsetProviderOverrides:
   - provider: constant
     world: world
   - provider: zeroAtLocation
+    world: world_nether
     playerUuid: 00000000-0000-0000-0000-000000000000
 ```
 Override rules are processed in the order they are listed in the config. The first override for which **all** optional keys match the offset context will be selected. If no overrides match, the Default Offset Provider will be selected.
