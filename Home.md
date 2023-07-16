@@ -1,1 +1,1 @@
-Welcome to the CoordinateOffset wiki!
+Welcome to the CoordinateOffset wiki! Please use the sidebar to navigate to a page.
