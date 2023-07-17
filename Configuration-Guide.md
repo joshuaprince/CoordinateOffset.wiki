@@ -28,14 +28,14 @@ offsetProviders:
 
   random:
     class: RandomOffsetProvider
-    resetOnRespawn: false
+    resetOnDeath: false
     resetOnWorldChange: false
     resetOnDistantTeleport: false
     persistent: false
     persistenceKey: default
+    randomBound: 100000
     worldAlignment:
       - world:world_nether:8
-    randomBound: 100000
 
   zeroAtLocation:
     class: ZeroAtLocationOffsetProvider
