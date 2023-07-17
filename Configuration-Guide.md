@@ -8,7 +8,7 @@ An "offset" refers to a specific shift of a player's X- and Z-coordinate that wi
 * `SomeAdmin`, who is an operator on the server, has no offset. They teleport to `SomePlayer`. When `SomeAdmin` presses F3, the coordinates they see are the "real" coordinates of the world: `(100, 100)`.
 * `SomePlayer` and `SomeAdmin` both see the same world, and see each other. The only difference is the numbers they see in the F3 menu.
 
-The default configuration applies a random offset to each player. Their offset changes every time they quit and re-join the server. However, there is much more flexibility for calculating and changing these offsets. This flexibility is configured through "Offset Providers".
+Offset values must be kept secret from players, or they will be useless. The default configuration applies a random offset to each player. Their offset changes every time they quit and re-join the server. However, there is much more flexibility for calculating and changing these offsets. This flexibility is configured through "Offset Providers".
 
 # Offset Providers
 
@@ -241,4 +241,5 @@ If you use Multiverse-NetherPortals scaling, you can match different scaling fac
 | Config | Description |
 | ------ | ----------- |
 | `bypassByPermission` | If true, players with the `coordinateoffset.bypass` permission will bypass all providers and see their real coordinates. If false, all players are subject to the standard offset rules. It may be useful to disable this while testing the plugin, since server operators have this permission by default. However, for a live server, you should really enable this and give the permission to moderators or admins, so they will be able to see where they are and use commands that take coordinates. |
+| `obfuscateWorldBorder` | If true, no world border packets will be sent to players. This is necessary because world border packets are sent on login, and include the coordinates of the "center" of the border. If we offset those coordinates, it would be easy for a player to intercept those packets and determine their offset. :warning: **Only turn this off if you understand the implications - you might potentially leak real coordinates!** |
 | `verbose` | Enables extra logging whenever the plugin generates an offset for a player. Use this to confirm which provider is being selected for a player, to debug overrides. |
