@@ -143,7 +143,7 @@ Override rules are processed in the order they are listed in the config. The fir
 | `playerUuid` | Filter this rule to only apply to a specific player. You can determine a player's UUID [here](https://mcuuid.net/). |
 | `permission` | Filter this rule to only apply players that have a specific permission node. It is **highly recommended** that you define your own permission nodes here with the naming convention `coordinateoffset.provider.something`, and then give those permissions nodes to their intended groups, rather than trying to use a permission node defined by another plugin. |
 
-:warning: Some permission plugins allow permissions to have "context", such as only applying to players in a specific world. If you specify a permission node, **do not add context to the permission**. You must use the `world` filter rule in an override to apply different offset providers in different worlds.
+:warning: Some permission plugins allow permissions to have "context", such as only applying to players in a specific world. If you specify a permission node and give it to players, **do not add context to the permission**. You must use the `world` filter rule in an override to apply different offset providers in different worlds.
 
 <details><summary>Why?</summary><br>
 
