@@ -128,6 +128,7 @@ You can optionally define a list of override rules in the configuration key `off
 ```yaml
 offsetProviderOverrides:
   - provider: constant
+    permission: coordinateoffset.provider.mycustompermission
     world: world
   - provider: zeroAtLocation
     world: world_nether
@@ -140,9 +141,54 @@ Override rules are processed in the order they are listed in the config. The fir
 | `provider` | **(Required)** Name of the provider configured in `offsetProviders` that any matches to this rule will use. |
 | `world` | Filter this rule to a specific world by name (e.g. `world`, `world_nether`, `world_the_end` by default) |
 | `playerUuid` | Filter this rule to only apply to a specific player. You can determine a player's UUID [here](https://mcuuid.net/). |
+| `permission` | Filter this rule to only apply players that have a specific permission node. It is **highly recommended** that you define your own permission nodes here with the naming convention `coordinateoffset.provider.something`, and then give those permissions nodes to their intended groups, rather than trying to use a permission node defined by another plugin. |
 
-### LuckPerms Meta
-If you use LuckPerms, you can directly select a provider for a LuckPerms player or group through [Meta](https://luckperms.net/wiki/Prefixes,-Suffixes-&-Meta#meta). TODO
+:warning: Some permission plugins allow permissions to have "context", such as only applying to players in a specific world. If you specify a permission node, **do not add context to the permission**. You must use the `world` filter rule in an override to apply different offset providers in different worlds.
+
+<details><summary>Why?</summary><br>
+
+CoordinateOffset needs to calculate a new offset very early in the world-change process so that the server can start sending new chunks to the player. At the point these permission checks run, most permissions plugins have not yet updated their context for that player to the new world. That means that when we ask "does this player have permission X?", the answer will apply to the old world, but the offset we're calculating will apply to the new world. On the other hand, the `world` filter is correctly compared with the world the player is going *to*.
+
+</details>
+
+### Examples
+Randomize everyone's offset in the Overworld and Nether, but display real coordinates in The End:
+```yaml
+defaultOffsetProvider: random
+offsetProviderOverrides:
+  - provider: disabled
+    world: world_the_end
+```
+
+Obfuscate most players' coordinates, but allow trusted players to see their real coordinates:
+```yaml
+defaultOffsetProvider: zeroAtLocation
+offsetProviderOverrides:
+  - provider: disabled
+    permission: coordinateoffset.provider.see_real_coords  # give this permission to the "Trusted" group
+```
+
+Give two opposing factions different offsets that players within the faction all share, but let everyone in the End see real coordinates:
+```yaml
+defaultOffsetProvider: random
+offsetProviderOverrides:
+  - provider: disabled  # must come first, otherwise the faction providers would always apply to members.
+    world: world_the_end
+  - provider: constant_factionA
+    permission: coordinateoffset.provider.factionA  # give this permission to Faction A
+  - provider: constant_factionB
+    permission: coordinateoffset.provider.factionB  # give this permission to Faction B
+offsetProviders:
+  constant_factionA:
+    class: ConstantOffsetProvider
+    offsetX: -30336
+    offsetZ: 14816
+  constant_factionB:
+    class: ConstantOffsetProvider
+    offsetX: -89008
+    offsetZ: -36096
+```
+
 
 # Using World Alignment
 One potential downside of obfuscating coordinates is that it can make multiworld scenarios difficult to navigate. For example, the Nether is commonly used for fast travel because one block of movement in the Nether will translate to eight blocks in the Overworld. Linking up Nether portals often involves coordinate conversions, by multiplying or dividing by 8.
