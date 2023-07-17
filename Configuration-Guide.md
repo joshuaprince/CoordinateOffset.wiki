@@ -128,13 +128,13 @@ You can optionally define a list of override rules in the configuration key `off
 ```yaml
 offsetProviderOverrides:
   - provider: constant
-    permission: coordinateoffset.provider.mycustompermission
+    permission: coordinateoffset.provider.my_custom_permission
     world: world
   - provider: zeroAtLocation
     world: world_nether
     playerUuid: 00000000-0000-0000-0000-000000000000
 ```
-Override rules are processed in the order they are listed in the config. The first override for which **all** optional keys match the offset context will be selected. If no overrides match, the Default Offset Provider will be selected.
+Override rules are processed in the order they are listed in the config. The first override for which **all** optional keys match the offset context will be selected. If no overrides match, the default offset provider will be selected.
 
 | Rule Name | Effect |
 | --------- | ------ |
@@ -166,6 +166,14 @@ defaultOffsetProvider: zeroAtLocation
 offsetProviderOverrides:
   - provider: disabled
     permission: coordinateoffset.provider.see_real_coords  # give this permission to the "Trusted" group
+```
+
+Only obfuscate coordinates for one player:
+```yaml
+defaultOffsetProvider: disabled
+offsetProviderOverrides:
+  - provider: random
+    playerUuid: 57d28dac-55f7-4584-97a7-7fb303c01a95
 ```
 
 Give two opposing factions different offsets that players within the faction all share, but let everyone in the End see real coordinates:
@@ -228,3 +236,9 @@ If you use Multiverse-NetherPortals scaling, you can match different scaling fac
 ```
 
 :warning: Scale factors must be a power of two (1, 2, 4, 8, 16...).
+
+# Miscellaneous Settings
+| Config | Description |
+| ------ | ----------- |
+| `bypassByPermission` | If true, players with the `coordinateoffset.bypass` permission will bypass all providers and see their real coordinates. If false, all players are subject to the standard offset rules. It may be useful to disable this while testing the plugin, since server operators have this permission by default. However, for a live server, you should really enable this and give the permission to moderators or admins, so they will be able to see where they are and use commands that take coordinates. |
+| `verbose` | Enables extra logging whenever the plugin generates an offset for a player. Use this to confirm which provider is being selected for a player, to debug overrides. |
