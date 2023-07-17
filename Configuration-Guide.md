@@ -179,6 +179,10 @@ offsetProviderOverrides:
   - provider: constant_factionB
     permission: coordinateoffset.provider.factionB  # give this permission to Faction B
 offsetProviders:
+  disabled:
+    class: ConstantOffsetProvider
+    offsetX: 0
+    offsetZ: 0
   constant_factionA:
     class: ConstantOffsetProvider
     offsetX: -30336
