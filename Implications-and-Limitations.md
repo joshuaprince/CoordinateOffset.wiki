@@ -5,6 +5,8 @@ When a player runs a command that involves coordinates, such as `/tp 100 64 100`
 * If a player uses the Tab key to auto-complete the coordinates of the block they think they are looking at, the server will process a completely different block.
 * If a player tries to teleport to a specific location, they might not end up where they expect.
 
+It is **highly recommended** that you disable offsets (by giving `coordinateoffset.bypass`) for any players that have access to "administrative" commands, such as rollback and direct coordinate teleportation.
+
 # Mods
 Some mods rely on coordinates being consistent to perform their functionality. Be aware of the mods your players might be using that this plugin might break.
 * **World Map mods**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
