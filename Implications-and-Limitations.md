@@ -19,11 +19,11 @@ Instead, the plugin offers an `obfuscateWorldBorder` configuration option that i
 
 When `obfuscateWorldBorder` is disabled, the border is offsetted just like other packets.
 
-Implications of `obfuscateWorldBorder = true`:
+### Implications of `obfuscateWorldBorder = true`:
 * The world border cannot properly animate movement over time. Players might need to quit and rejoin to accurately see a border that is changing size or center. (The border still correctly enforces damage when players are outside the border, and prevents breaking blocks outside the border.)
 * Any players that can see a border wall when the border changes size will not see the border change until they rejoin or move away from the border.
 * **Use this mode if your server does not require frequent border changes.**
 
-Implications of `obfuscateWorldBorder = false`:
+### Implications of `obfuscateWorldBorder = false`:
 * Players might intercept packets and use them to generate a consistent and shareable coordinate system.
 * **Use this mode if your server (a) uses moving world borders, AND (b) you are okay with a potential coordinate leak to a crafty player.**
