@@ -1,0 +1,29 @@
+Obfuscating coordinates has some implications that are worth being aware of before enabling the plugin on your server.
+
+# Commands
+When a player runs a command that involves coordinates, such as `/tp 100 64 100`, the coordinates that they enter will be processed in real coordinate space, not in their offsetted coordinates. This means:
+* If a player uses the Tab key to auto-complete the coordinates of the block they think they are looking at, the server will process a completely different block.
+* If a player tries to teleport to a specific location, they might not end up where they expect.
+
+# Mods
+Some mods rely on coordinates being consistent to perform their functionality. Be aware of the mods your players might be using that this plugin might break.
+* **World Map mods**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
+* **WorldEditCUI**: The packets that WorldEdit uses to communicate the current selection are not offsetted. The selection box will not appear correctly for any players who have an offset.
+
+# World Border
+Players receive world border packets as soon as they join the server. If those packets were offsetted like all the others, it would be easy to intercept those packets, do some math, and have a coordinate system relative to the border that is both consistent and shareable.
+
+Instead, the plugin offers an `obfuscateWorldBorder` configuration option that is enabled by default. This is what it does:
+* If a player cannot see the world border, border packets are adjusted so that it is completely hidden.
+* If a player can see the border, border packets are adjusted so that the "walls" they can see are visible, but the walls they cannot see are impossible to determine.
+
+When `obfuscateWorldBorder` is disabled, the border is offsetted just like other packets.
+
+Implications of `obfuscateWorldBorder = true`:
+* The world border cannot properly animate movement over time. Players might need to quit and rejoin to accurately see a border that is changing size or center. (The border still correctly enforces damage when players are outside the border, and prevents breaking blocks outside the border.)
+* Any players that can see a border wall when the border changes size will not see the border change until they rejoin or move away from the border.
+* **Use this mode if your server does not require frequent border changes.**
+
+Implications of `obfuscateWorldBorder = false`:
+* Players might intercept packets and use them to generate a consistent and shareable coordinate system.
+* **Use this mode if your server (a) uses moving world borders, AND (b) you are okay with a potential coordinate leak to a crafty player.**
