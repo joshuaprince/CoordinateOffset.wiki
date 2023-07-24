@@ -40,7 +40,7 @@ event.getPlayer().sendMessage("(The block is really at " + locationToString(real
 ```
 
 ## Create your own Offset Provider
-To define offsets more flexibly than providers in config.yml, you can implement your own `OffsetProvider` class.
+To define offsets more flexibly than providers in config.yml, you can implement your own `OffsetProvider` class. A complete example is available [here](https://github.com/joshuaprince/CoordinateOffset/blob/master/api-example/src/main/java/com/jtprince/coordinateoffset/apiexample/MyCustomOffsetProvider.java).
 
 ### Register your provider in your plugin's `onEnable`
 ```java
