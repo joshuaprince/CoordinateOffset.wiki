@@ -1,4 +1,4 @@
-Obfuscating coordinates has some implications that are worth being aware of before enabling the plugin on your server.
+Obfuscating coordinates has some implications that you need to be aware of before enabling the plugin on your server.
 
 # Commands
 When a player runs a command that involves coordinates, such as `/tp 100 64 100`, the coordinates that they enter will be processed in real coordinate space, not in their offsetted coordinates. This means:
