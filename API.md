@@ -1,7 +1,7 @@
 CoordinateOffset offers an API so that other plugins can interact with it. With it, you can **get the current offset of a player** (so your plugin sends meaningful coordinates in messages, for example) and **define your own offset providers** (to customize exactly how offsets are applied).
 
 # Getting Started
-Add the CoordinateOffset and ProtocolLib dependencies to your `build.gradle`:
+Add the CoordinateOffset dependency to your `build.gradle`:
 
 ```groovy
 repositories {
@@ -12,10 +12,15 @@ repositories {
 
 ```groovy
 dependencies {
-    implementation "com.github.dmulloy2:ProtocolLib:master-SNAPSHOT"
     implementation "com.jtprince:CoordinateOffset:v2.1.0" // Replace with the latest release version
 }
 ```
+
+Add CoordinateOffset as a dependency in your `plugin.yml`:
+```yaml
+depend: [ CoordinateOffset ]
+```
+You can also register CoordinateOffset as an optional dependency using `softdepend`, but this guide will not cover how to handle the case where CoordinateOffset is not installed.
 
 # Using the API
 ## Get the CoordinateOffset plugin singleton
