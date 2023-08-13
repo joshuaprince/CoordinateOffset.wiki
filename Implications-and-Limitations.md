@@ -2,7 +2,7 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
-* **Model Engine**: Custom models are invisible to players who have an offset. This plugin injects its models' entity packets directly into the connection, which means that ProtocolLib cannot intercept and modify them.
+* **Model Engine**: Custom models are invisible to players who have an offset. Model Engine injects its models' entity packets directly into the connection, which means that ProtocolLib cannot intercept and modify them.
 
 # Commands
 When a player runs a command that involves coordinates, such as `/tp 100 64 100`, the coordinates that they enter will be processed in real coordinate space, not in their offsetted coordinates. This means:
@@ -25,7 +25,7 @@ Instead, the plugin offers an `obfuscateWorldBorder` configuration option that i
 
 When `obfuscateWorldBorder` is disabled, the border is offsetted just like other packets.
 
-### Implications of `obfuscateWorldBorder = true`:
+### Implications of `obfuscateWorldBorder = true` (default behavior):
 * The world border cannot properly animate movement over time. Players might need to quit and rejoin to accurately see a border that is changing size or center. (The border still correctly enforces damage when players are outside the border, and prevents breaking blocks outside the border.)
 * Any players that can see a border wall when the border changes size will not see the border change until they rejoin or move away from the border.
 * **Use this mode if your server does not require frequent border changes.**
