@@ -78,7 +78,7 @@ The Random Offset Provider class generates a random offset for each player. This
 | --- | ---- | ----------- |
 | `resetOnDeath` | boolean | If true, each player's random offset will be re-rolled whenever they respawn after dying. |
 | `resetOnWorldChange` | boolean | If true, each player's random offset will be re-rolled whenever they enter a different world for any reason (e.g. using a portal, teleporting). |
-| `resetOnDistantTeleport` | boolean | If true, each player's random offset will be re-rolled whenever they teleport a far distance away. The minimum distance they must teleport is `2050 blocks` (the amount at which teleport packets are guaranteed to be [absolute](https://wiki.vg/Protocol#Synchronize_Player_Position)) and cannot currently be configured. |
+| `resetOnDistantTeleport` | boolean | If true, each player's random offset will be re-rolled whenever they teleport a far distance away. The minimum distance they must teleport is `(2 * (world view distance + 1 chunk))`. (This is the distance at which there are no chunks visible both before and after the teleport.) |
 | `persistent` | boolean | If true, players will have the same offset even after they quit and rejoin, and across server restarts. |
 | `persistenceKey` | string | This is a unique identifier used to save players' persistent offset. It only has an effect when `persistent=true`. See [Using Persistence](#using-persistence). |
 | `randomBound` | integer | The maximum possible X or Z value of a randomly-generated offset. Offsets will be within the range `(-randomBound, randomBound)`. |
@@ -110,7 +110,7 @@ The Zero at Location Offset Provider class always generates an offset equal to t
 | --- | ---- | ----------- |
 | `resetOnDeath` | boolean | If true, each player's coordinate system will be re-centered on their spawn point after they die. |
 | `resetOnWorldChange` | boolean | If true, each player's coordinate system will be re-centered on the place where they first enter a world whenever their world changes. |
-| `resetOnDistantTeleport` | boolean | If true, each player's coordinate system will be re-centered whenever they teleport a far distance away. The minimum distance they must teleport is `2050 blocks` (the amount at which teleport packets are guaranteed to be [absolute](https://wiki.vg/Protocol#Synchronize_Player_Position)) and cannot currently be configured. |
+| `resetOnDistantTeleport` | boolean | If true, each player's random offset will be re-rolled whenever they teleport a far distance away. The minimum distance they must teleport is `(2 * (world view distance + 1 chunk))`. (This is the distance at which there are no chunks visible both before and after the teleport.) |
 | `worldAlignment` | List | Configuration for aligning worlds to use linked offsets. See [Using World Alignment](#using-world-alignment). |
 
 Example use cases for ZeroAtLocationOffsetProvider:
