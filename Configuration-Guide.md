@@ -110,7 +110,7 @@ The Zero at Location Offset Provider class always generates an offset equal to t
 | --- | ---- | ----------- |
 | `resetOnDeath` | boolean | If true, each player's coordinate system will be re-centered on their spawn point after they die. |
 | `resetOnWorldChange` | boolean | If true, each player's coordinate system will be re-centered on the place where they first enter a world whenever their world changes. |
-| `resetOnDistantTeleport` | boolean | If true, each player's random offset will be re-rolled whenever they teleport a far distance away. The minimum distance they must teleport is `(2 * (world view distance + 1 chunk))`. (This is the distance at which there are no chunks visible both before and after the teleport.) |
+| `resetOnDistantTeleport` | boolean | If true, each player's coordinate system will be re-centered whenever they teleport a far distance away. The minimum distance they must teleport is `(2 * (world view distance + 1 chunk))`. (This is the distance at which there are no chunks visible both before and after the teleport.) |
 | `worldAlignment` | List | Configuration for aligning worlds to use linked offsets. See [Using World Alignment](#using-world-alignment). |
 
 Example use cases for ZeroAtLocationOffsetProvider:
