@@ -68,7 +68,7 @@ public class MyCustomOffsetProvider extends OffsetProvider {
         return new Offset(x, z);
     }
 
-    public static class Factory implements OffsetProvider.ConfigurationFactory<OffsetProvider> {
+    public static class Factory implements OffsetProvider.ConfigurationFactory<MyCustomOffsetProvider> {
         public @NotNull MyCustomOffsetProvider createProvider(
                 String name, CoordinateOffset plugin, ConfigurationSection providerConfig) throws IllegalArgumentException {
             // Implement processing logic that instantiates your custom provider class here.
