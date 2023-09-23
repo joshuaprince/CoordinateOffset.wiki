@@ -2,24 +2,25 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
-* **Model Engine**: Custom models are invisible to players who have an offset. Model Engine injects its models' entity packets directly into the connection, which means that ProtocolLib cannot intercept and modify them.
+* **Model Engine**: Custom models are invisible to players who have an offset. (Model Engine injects its models' entity packets directly into the connection, which means that ProtocolLib cannot intercept and modify them.)
 
 # Commands
-When a player runs a command that involves coordinates, such as `/tp 100 64 100`, the coordinates that they enter will be processed in real coordinate space, not in their offsetted coordinates. This means:
+Commands with coordinates, like `/tp 100 64 100`, process those coordinates in real coordinate space, **not** in the sender's offsetted coordinates. This means:
 * If a player uses the Tab key to auto-complete the coordinates of the block they think they are looking at, the server will process a completely different block.
-* If a player tries to teleport to a specific location, they might not end up where they expect.
+* If a player tries to teleport to a specific coordinate, they might not end up where they expect.
 
-It is **highly recommended** that you disable offsets (by giving `coordinateoffset.bypass`) for any players that have access to "administrative" commands, such as rollback and direct coordinate teleportation.
+It is **highly recommended** that you disable offsets for any players that have access to "administrative" commands, such as rollback and direct coordinate teleportation. Give the permission `coordinateoffset.bypass` and make sure that `bypassByPermission` is enabled in the CoordinateOffset config.
 
 # Player Mods
-Some client-side mods rely on coordinates being consistent to perform their functionality. Be aware of the mods your players might be using that this plugin might break.
-* **World Map mods**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
+Some client-side mods rely on coordinates being consistent. Be aware of the mods your players might be using that this plugin might break.
+* **World map mods (JourneyMap, Xaero's World Map)**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
+* **Chunk caching mods (Bobby, Farsight)**: If a player's offset changes, any chunks they have explored will either not show up, or will show up in the wrong place.
 * **WorldEditCUI**: The packets that WorldEdit uses to communicate the current selection are not offsetted. The selection box will not appear correctly for any players who have an offset.
 
 # World Border
 Players receive world border packets as soon as they join the server. If those packets were offsetted like all the others, it would be easy to intercept those packets, do some math, and have a coordinate system relative to the border that is both consistent and shareable.
 
-Instead, the plugin offers an `obfuscateWorldBorder` configuration option that is enabled by default. This is what it does:
+Instead, the plugin offers an `obfuscateWorldBorder` option that is enabled by default. This is what it does:
 * If a player cannot see the world border, border packets are adjusted so that it is completely hidden.
 * If a player can see the border, border packets are adjusted so that the "walls" they can see are visible, but the walls they cannot see are impossible to determine.
 
