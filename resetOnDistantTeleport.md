@@ -5,7 +5,7 @@ Similar to `resetOnDeath` and `resetOnWorldChange`, it is a provider option that
 
 ## Why is it considered unsafe?
 CoordinateOffset has to work around Minecraft's protocol and server implementations' APIs to obfuscate coordinates. The following protocol details make changing offsets within the same world problematic:
-* If a teleport is over a short distance, the server will _not_ re-send the client chunks it thinks the player already has, even though the client has "moved" the player a large distance away from its perspective.
+* If a teleport is over a short distance, the server will _not_ re-send the client chunks it thinks the player already has, even though the player has moved a large distance away from the client's perspective.
 * Teleports can be "relative" or "absolute", and the standard Spigot teleport API does not differentiate. ([Paper](https://github.com/PaperMC/Paper/pull/6562) does add this API)
 * "Recovery Compass" items point to a location that can only change when the player respawns or changes world.
 
