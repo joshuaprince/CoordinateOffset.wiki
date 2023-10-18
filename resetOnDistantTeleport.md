@@ -27,5 +27,5 @@ offsetProviders:
     class: RandomOffsetProvider
     resetOnDeath: true
     resetOnWorldChange: true
-    resetOnDistantTeleport: true
+    resetOnDistantTeleport: true  # <--
 ```
