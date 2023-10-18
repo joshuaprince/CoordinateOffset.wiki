@@ -15,12 +15,12 @@ This means the following, respectively:
 * **Recovery compasses will point to the wrong death location after a teleport**, and only correct themselves after either a rejoin, world change, or death.
 
 ## I understand the implications. How do I enable it?
-Add this line to the root of your `config.yml`:
+Add this line to the root of your `plugins/CoordinateOffset/config.yml`:
 ```yaml
 allowUnsafeResetOnDistantTeleport: true
 ```
 
-Then, enable reset on distant teleport in any `RandomOffsetProvider` or `ZeroAtLocationOffsetProvider` that needs it:
+Then, enable reset on distant teleport in any `RandomOffsetProvider` or `ZeroAtLocationOffsetProvider`:
 ```yaml
 offsetProviders:
   random:
