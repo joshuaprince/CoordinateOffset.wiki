@@ -38,7 +38,7 @@ offsetProviders:
 
   zeroAtLocation:
     class: ZeroAtLocationOffsetProvider
-    resetOnRespawn: false
+    resetOnDeath: false
     resetOnWorldChange: false
     worldAlignment:
       - world:world_nether:8
