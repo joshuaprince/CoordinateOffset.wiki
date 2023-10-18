@@ -14,7 +14,7 @@ This means the following, respectively:
 * If using a non-Paper-based server implementation, **long-distance relative teleports** (like `/tp ~500 ~ ~500`) **will cause the client to glitch** and need to quit and rejoin.
 * **Recovery compasses will point to the wrong death location after a teleport**, and only correct themselves after either a rejoin, world change, or death.
 
-## I understand the implications. How do I enable the feature?
+## I understand the implications. How do I enable it?
 Add this line to the root of your `config.yml`:
 ```yaml
 allowUnsafeResetOnDistantTeleport: true
