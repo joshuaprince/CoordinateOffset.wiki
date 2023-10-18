@@ -20,6 +20,8 @@ offsetProviders:
     class: ConstantOffsetProvider
     offsetX: 1024
     offsetZ: 1024
+    worldScaling:
+      world_nether: 0.125
 
   disabled:
     class: ConstantOffsetProvider
@@ -54,11 +56,12 @@ You are allowed to define as many Offset Providers in this section as you want. 
 The plugin offers 3 basic classes to define an Offset Provider:
 
 ## ConstantOffsetProvider
-The Constant Offset Provider class is the most basic way to define a static offset. There are only two configuration keys for Constant Offset Providers:
+The Constant Offset Provider class is the most basic way to define a static offset. There are only two required configuration keys for Constant Offset Providers:
 | Key | Type | Description |
 | --- | ---- | ----------- |
 | `offsetX` | integer | The X-component of the offset that will always be created from this provider. |
 | `offsetZ` | integer | The Z-component of the offset that will always be created from this provider. |
+| `worldScaling` | Map | Optional scaling for specific worlds. Offsets in a world in this list will be multiplied by the value specified. This is a simple way to ensure that Nether Portals don't allow players to work out this offset - it is recommended to leave `world_nether: 0.125` in vanilla-like servers. |
 
 :warning: **Both offset values MUST be evenly divisible by 16!** Offsets need to align with chunk boundaries.
 
@@ -191,10 +194,14 @@ offsetProviders:
     class: ConstantOffsetProvider
     offsetX: -30336
     offsetZ: 14816
+    worldScaling:
+      world_nether: 0.125
   constant_factionB:
     class: ConstantOffsetProvider
     offsetX: -89008
     offsetZ: -36096
+    worldScaling:
+      world_nether: 0.125
 ```
 
 
