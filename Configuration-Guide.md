@@ -1,5 +1,9 @@
 This guide describes how to configure CoordinateOffset to apply "offsets" to each player.
 
+# TL;DR
+
+The default plugin config will randomize all players' (except OPs) coordinates every time they log in. Give `coordinateoffset.bypass` permission to see real coordinates. Don't use [Model Engine](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations) with this plugin.
+
 # Offsets
 
 An "offset" refers to a specific shift of a player's X- and Z-coordinate that will be applied to every packet sent to that player. For example, the plugin might apply an offset of `[x=1600, z=-128]` to a player named `SomePlayer`. When `SomePlayer` joins the server, this is what they will see:
