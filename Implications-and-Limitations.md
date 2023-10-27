@@ -3,6 +3,7 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
 * **Model Engine**: Custom models are invisible to players who have an offset. (Model Engine injects its models' entity packets directly into the connection, which means that ProtocolLib cannot intercept and modify them.)
+* **ViaVersion/ViaBackwards**: These plugins also manipulate the Minecraft protocol, and there is not currently support for offsetting coordinates in multiple protocol versions at once.
 
 # Commands
 Commands with coordinates, like `/tp 100 64 100`, process those coordinates in real coordinate space, **not** in the sender's offsetted coordinates. This means:
