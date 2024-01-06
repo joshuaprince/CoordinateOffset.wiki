@@ -12,7 +12,7 @@ repositories {
 
 ```groovy
 dependencies {
-    implementation "com.jtprince:CoordinateOffset:v2.1.0" // Replace with the latest release version
+    implementation "com.jtprince:CoordinateOffset:v3.0.0" // Replace with the latest release version
 }
 ```
 
