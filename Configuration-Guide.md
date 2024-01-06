@@ -2,7 +2,7 @@ This guide describes how to configure CoordinateOffset to apply "offsets" to eac
 
 # TL;DR
 
-The default plugin config will randomize all players' (except OPs) coordinates every time they log in. Give `coordinateoffset.bypass` permission to see real coordinates. Don't use [Model Engine](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations) with this plugin.
+The default plugin config will randomize all players' (except OPs) coordinates every time they log in. Give `coordinateoffset.bypass` permission to see real coordinates. Be sure to install [PacketEvents](https://github.com/retrooper/packetevents/releases/latest) (Spigot version).
 
 # Offsets
 
