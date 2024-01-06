@@ -2,8 +2,10 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
-* **Model Engine**: Custom models are invisible to players who have an offset. (Model Engine injects its models' entity packets directly into the connection, which means that ProtocolLib cannot intercept and modify them.)
-* **ViaVersion/ViaBackwards**: These plugins also manipulate the Minecraft protocol, and there is not currently support for offsetting coordinates in multiple protocol versions at once.
+* **Geyser**: Offsets generally work with Bedrock players as of v3, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
+    * Workaround: Instead of installing Geyser as a plugin, run the [standalone](https://geysermc.org/download#standalone) Geyser process. From limited testing, this does not have the collision issue mentioned above, but support is firmly in an alpha stage.
+
+_ViaVersion, ViaBackwards, and Model Engine are all supported as of CoordinateOffset v3_
 
 # Commands
 Commands with coordinates, like `/tp 100 64 100`, process those coordinates in real coordinate space, **not** in the sender's offsetted coordinates. This means:
