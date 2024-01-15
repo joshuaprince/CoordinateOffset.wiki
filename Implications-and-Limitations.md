@@ -18,6 +18,7 @@ It is **highly recommended** that you disable offsets for any players that have 
 Some client-side mods rely on coordinates being consistent. Be aware of the mods your players might be using that this plugin might break.
 * **World map mods (JourneyMap, Xaero's World Map)**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
 * **Chunk caching mods (Bobby, Farsight)**: If a player's offset changes, any chunks they have explored will either not show up, or will show up in the wrong place.
+    * **Workaround for World Map and Chunk Caching mods**: If you are using the default `random` offset provider, enable `persistent` in the provider configuration. This will save each player's offset between sessions so that their apparent coordinates remain constant (and therefore these client mods behave as expected), but each player's offset is still unique (so coordinate sharing is still difficult). 
 * **WorldEditCUI**: The packets that WorldEdit uses to communicate the current selection are not offsetted. The selection box will not appear correctly for any players who have an offset.
 
 # World Border
