@@ -11,14 +11,16 @@ _ViaVersion, ViaBackwards, and Model Engine are all supported as of CoordinateOf
 Commands with coordinates, like `/tp 100 64 100`, process those coordinates in real coordinate space, **not** in the sender's offsetted coordinates. This means:
 * If a player uses the Tab key to auto-complete the coordinates of the block they think they are looking at, the server will process a completely different block.
 * If a player tries to teleport to a specific coordinate, they might not end up where they expect.
+    * This includes teleport commands executed by client-side mods, such as minimap and waypoint teleport.
 
 It is **highly recommended** that you disable offsets for any players that have access to "administrative" commands, such as rollback and direct coordinate teleportation. Give the permission `coordinateoffset.bypass` and make sure that `bypassByPermission` is enabled in the CoordinateOffset config.
 
 # Player Mods
 Some client-side mods rely on coordinates being consistent. Be aware of the mods your players might be using that this plugin might break.
+* **Minimap/Waypoint mods (JourneyMap, Xaero's Minimap)**: If a player's offset changes, any waypoints they have saved will show up in the wrong place.
 * **World map mods (JourneyMap, Xaero's World Map)**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
 * **Chunk caching mods (Bobby, Farsight)**: If a player's offset changes, any chunks they have explored will either not show up, or will show up in the wrong place.
-    * **Workaround for World Map and Chunk Caching mods**: If you are using the default `random` offset provider, enable `persistent` in the provider configuration. This will save each player's offset between sessions so that their apparent coordinates remain constant (and therefore these client mods behave as expected), but each player's offset is still unique (so coordinate sharing is still difficult). 
+    * **Workaround for Map and Chunk Caching mods**: If you are using the default `random` offset provider, enable `persistent` in the provider configuration. This will save each player's offset between sessions so that their apparent coordinates remain constant (and therefore these client mods behave as expected), but each player's offset is still unique (so coordinate sharing is still difficult). 
 * **WorldEditCUI**: The packets that WorldEdit uses to communicate the current selection are not offsetted. The selection box will not appear correctly for any players who have an offset.
 
 # World Border
