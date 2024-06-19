@@ -2,7 +2,7 @@ This guide describes how to configure CoordinateOffset to apply "offsets" to eac
 
 # TL;DR
 
-The default plugin config will randomize all players' (except OPs) coordinates every time they log in. Give `coordinateoffset.bypass` permission to see real coordinates. Be sure to install [PacketEvents](https://github.com/retrooper/packetevents/releases/latest) (Spigot version).
+The default plugin config will randomize all players' (except OPs) coordinates every time they log in. Give `coordinateoffset.bypass` permission to see real coordinates.
 
 # Offsets
 
@@ -247,6 +247,7 @@ If you use Multiverse-NetherPortals scaling, you can match different scaling fac
 # Global Settings
 | Config | Description |
 | ------ | ----------- |
+| `fixCollision` | If true, the blocks listed (bamboo and dripstone) will be patched to have no server-side collision. This fixes a movement glitch near these blocks described in [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8). If false, the block will not be patched. It is strongly recommended to leave this enabled unless it causes problems, because disabling it makes moving through bamboo and dripstone extremely glitchy while an offset is applied. |
 | `bypassByPermission` | If true, players with the `coordinateoffset.bypass` permission will bypass all providers and see their real coordinates. If false, all players are subject to the standard offset rules.<br><br>It may be useful to disable this while testing the plugin, since server operators have this permission by default. However, for a live server, you should really enable this and give the permission to moderators or admins, so they will be able to see where they are and use commands that take coordinates. |
 | `obfuscateWorldBorder` | If true, world border packets will be modified so that only nearby "border walls" can be determined. See [here](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations#world-border) for more details. :warning: **Only turn this off if you understand the implications - you might potentially leak real coordinates!** |
 | `verbose` | Enables extra logging whenever the plugin generates an offset for a player. Use this to confirm which provider is being selected for a player, to debug overrides. |
