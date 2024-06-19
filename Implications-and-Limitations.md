@@ -7,10 +7,6 @@ The following plugins are known to be incompatible with CoordinateOffset:
 
 _ViaVersion, ViaBackwards, and Model Engine are all supported as of CoordinateOffset v3_
 
-# Known Issues
-* **Bamboo and Dripstone blocks cause movement issues when players are near them**. For details as to why, see [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8).
-    * Workaround: I provided a patch [here](https://github.com/joshuaprince/CoordinateOffset/issues/8#issuecomment-1933317161) that you can apply to your server JAR to disable collisions with these blocks. This fixes the issue, but cannot be easily packaged into the plugin.
-
 # Commands
 Commands with coordinates, like `/tp 100 64 100`, process those coordinates in real coordinate space, **not** in the sender's offsetted coordinates. This means:
 * If a player uses the Tab key to auto-complete the coordinates of the block they think they are looking at, the server will process a completely different block.
