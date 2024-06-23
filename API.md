@@ -2,9 +2,7 @@ CoordinateOffset offers an API so that other plugins can interact with it. With 
 
 # **v4/1.21 Update**
 
-To get the plugin working for 1.21, I had to use a fork of packetevents that I used on Maven local. ([See here](https://github.com/joshuaprince/CoordinateOffset/commit/1086e45c16be7d9a1c07b752025855b1b12971f0))
-
-Also, I don't really know how to do publishing correctly. While I figure these things out, I recommend you do the following to use the API instead:
+I don't really know how to do publishing correctly. While I figure these things out, I recommend you do the following to use the API instead:
 
 1. Download the latest [release](https://github.com/joshuaprince/CoordinateOffset/releases) of CoordinateOffset
 2. Point your gradle.build(.kts) to the plugin directly instead of going through an artifact ID like you're supposed to:
