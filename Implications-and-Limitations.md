@@ -4,6 +4,7 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 The following plugins are known to be incompatible with CoordinateOffset:
 * **Geyser**: Offsets generally work with Bedrock players as of v3, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
     * Workaround: Instead of installing Geyser as a plugin, run the [standalone](https://geysermc.org/download#standalone) Geyser process. From limited testing, this does not have the collision issue mentioned above, but support is firmly in an alpha stage.
+* **Distant Horizons**: LOD chunks have coordinates, but the coordinates are not translated. Therefore, this plugin is completely broken (for now). [#31](https://github.com/joshuaprince/CoordinateOffset/issues/31)
 
 If you find another plugin to be incompatible with CoordinateOffset, please open a [bug report](https://github.com/joshuaprince/CoordinateOffset/issues/new?assignees=&labels=bug&projects=&template=bug_report.md&title=)!
 
