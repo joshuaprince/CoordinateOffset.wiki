@@ -3,7 +3,7 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
 * **Anticheats** (Grim, Vulcan): Offsets are a hack that exists between the server and client. Anticheats detect hacks. You will probably get a lot of **false positives**. Legitimate players may face glitchy movement or be frozen entirely.
-    * Recommendation: Turn off anticheat settings that cancel movement, and opt for reporting-only modes instead. Expect false reports and learn how to spot them.
+    * Recommendation: Turn off anticheat settings that cancel movement, and opt for reporting-only modes instead. Expect false reports and learn how to spot them. **ALWAYS test before deploying to production.**
 * **Geyser**: Offsets generally work with Bedrock players, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
     * Workaround: Instead of installing Geyser as a plugin, run the [standalone](https://geysermc.org/download#standalone) Geyser process. From limited testing, this does not have the collision issue mentioned above, but support is firmly in an alpha stage.
 * **Distant Horizons**: LOD chunks have coordinates, but the coordinates are not translated. Therefore, this plugin is completely broken (for now). [#31](https://github.com/joshuaprince/CoordinateOffset/issues/31)
