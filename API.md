@@ -1,24 +1,8 @@
 CoordinateOffset offers an API so that other plugins can interact with it. With it, you can **get the current offset of a player** (so your plugin sends meaningful coordinates in messages, for example) and **define your own offset providers** (to customize exactly how offsets are applied).
 
-# **v4/1.21 Update**
+# **v5 Update (2025-10-19)**
 
-I don't really know how to do publishing correctly. While I figure these things out, I recommend you do the following to use the API instead:
-
-1. Download the latest [release](https://github.com/joshuaprince/CoordinateOffset/releases) of CoordinateOffset
-2. Point your gradle.build(.kts) to the plugin directly instead of going through an artifact ID like you're supposed to:
-```
-implementation(files("path/to/CoordinateOffset-v4.0.0.jar"))
--- OR --
-shadow(files("path/to/CoordinateOffset-v4.0.0.jar"))
--- OR --
-implementation files('path/to/CoordinateOffset-v4.0.0.jar')
--- OR --
-shadow files('path/to/CoordinateOffset-v4.0.0.jar')
-```
-
-I'm working on getting a Maven Central publication working, but not finding it to be the most intuitive thing to set up. Maybe some kind person who knows what I have to do with the repo to get it working can add @jtchips on Discord and help out?
-
-**The rest of the page (beyond Getting Started) should all still be accurate.**
+Updates to this page coming soon (ETA 2025-10-20). Try using dependency `com.jtprince.coordinateoffset:coordinateoffset-api:5.0.0` on Maven Central in the meantime if you want to start poking around. The rest of this page is still showing v4 instructions, so probably don't get too used to them.
 
 ---
 
