@@ -1,93 +1,124 @@
-CoordinateOffset offers an API so that other plugins can interact with it. With it, you can **get the current offset of a player** (so your plugin sends meaningful coordinates in messages, for example) and **define your own offset providers** (to customize exactly how offsets are applied).
+CoordinateOffset offers an API so that other plugins can interact with it. With it, you can:
+* **Get the current offset of a player** so your plugin can (for example) send meaningful coordinates in messages
+* **Define your own offset providers** to customize exactly how offsets are applied
 
-# **v5 Update (2025-10-19)**
-
-Updates to this page coming soon (ETA 2025-10-20). Try using dependency `com.jtprince.coordinateoffset:coordinateoffset-api:5.0.0` on Maven Central in the meantime if you want to start poking around. The rest of this page is still showing v4 instructions, so probably don't get too used to them.
-
----
-
+**Prefer an example? Check out the [example-api-plugin](https://github.com/joshuaprince/CoordinateOffset/tree/ver/5.0/example-api-plugin) in this repository.**
 
 # Getting Started
-Add the CoordinateOffset dependency to your `build.gradle`:
+Add the CoordinateOffset API dependency:
 
-```groovy
+```kotlin
+// build.gradle.kts
 repositories {
-    ...
-    maven { url "https://jitpack.io" }
+    mavenCentral() // For latest release
+    maven("https://central.sonatype.com/repository/maven-snapshots/") // For snapshots
 }
-```
-
-```groovy
 dependencies {
-    implementation "com.jtprince:CoordinateOffset:v4.0.0" // Replace with the latest release version
+    // Pick one option; do not shade the API into your plugin
+    compileOnly("com.jtprince.coordinateoffset:coordinateoffset-api:v5.0.0")
+    compileOnly("com.jtprince.coordinateoffset:coordinateoffset-api:v5.0.1-SNAPSHOT")
 }
 ```
 
-Add CoordinateOffset as a dependency in your `plugin.yml`:
+Add CoordinateOffset as a dependency to your plugin:
 ```yaml
-depend: [ CoordinateOffset ]
+# plugin.yml
+depend: [ CoordinateOffset ]  # Make CoordinateOffset a required plugin
+softdepend: [ CoordinateOffset ]  # Make CoordinateOffset optional
 ```
-You can also register CoordinateOffset as an optional dependency using `softdepend`, but this guide will not cover how to handle the case where CoordinateOffset is not installed.
+```yaml
+# paper-plugin.yml
+dependencies:
+  server:
+    CoordinateOffset:
+      load: BEFORE
+      required: true  # or false
+```
 
 # Using the API
-## Get the CoordinateOffset plugin singleton
-```java
-import com.jtprince.coordinateoffset.*;
+All accesses to the API are done through a singleton `CoordinateOffsetAPI` object. Get the singleton object through `CoordinateOffset.api()`.
 
-CoordinateOffset coordinateOffset = CoordinateOffset.getInstance();
+```java
+import com.jtprince.coordinateoffset.api.CoordinateOffset;
+import com.jtprince.coordinateoffset.api.CoordinateOffsetAPI;
+
+CoordinateOffsetAPI coApi;
+try {
+    coApi = CoordinateOffset.api();
+} catch (NoClassDefFoundError e) {
+    // CoordinateOffset is not installed.
+    // Handle this case if you are making CoordinateOffset an optional dependency.
+}
 ```
 
 ## Get a player's current offset
+CoordinateOffset has an adapter layer to individual platforms, like Paper. Adapt any Player objects to an `OffsetPlayer` for use with the API.
+
 ```java
-Offset offset = coordinateOffset.getOffset(event.getPlayer());
+org.bukkit.entity.Player player = /* ... */;
+OffsetPlayer coPlayer = coApi.adaptPlayer(player);
+Offset offset = coApi.getOffset(coPlayer);
 ```
 
-### Apply the offset to a Location
+Apply the offset to a Bukkit Location to determine which coordinates the Player sees:
 ```java
-Location realBlockLocation = block.getLocation();
-Location blockLocationInPlayerSpace = offset.apply(realBlockLocation);
+org.bukkit.Location realBlockLocation = /* ... */.getLocation();
+org.bukkit.Location locationPlayerSees = offset.apply(realBlockLocation);
 
-event.getPlayer().sendMessage("You clicked a block at " + locationToString(blockLocationInPlayerSpace) + ".");
-event.getPlayer().sendMessage("(The block is really at " + locationToString(realBlockLocation) + ", but you shouldn't know that!)");
+/* ... */.getPlayer().sendMessage("You see coordinates " + locationToString(locationPlayerSees) + ".");
+/* ... */.getPlayer().sendMessage("The real coordinates of that thing are " + locationToString(realBlockLocation) + ", but you might not know that!");
+```
+
+Or reverse the offset if you're parsing a location that a Player entered:
+```java
+org.bukkit.Location locationPlayerSees = parseMessage(/* ... */);
+org.bukkit.Location realLocation = offset.unapply(locationPlayerSees);
 ```
 
 ## Create your own Offset Provider
-To define offsets more flexibly than providers in config.yml, you can implement your own `OffsetProvider` class. A complete example is available [here](https://github.com/joshuaprince/CoordinateOffset/blob/master/api-example/src/main/java/com/jtprince/coordinateoffset/apiexample/MyCustomOffsetProvider.java).
+To define offsets more flexibly than providers in config.yml, you can implement your own `OffsetProvider` class. A complete example is available [here](https://github.com/joshuaprince/CoordinateOffset/blob/ver/5.0/example-api-plugin/src/main/java/com/jtprince/coordinateoffset/example/ExampleOffsetProvider.java).
 
-### Register your provider in your plugin's `onEnable`
+Register your provider in your plugin's `onEnable`. You must pass a `deserialize` function (see example below) so that CoordinateOffset knows how to parse your provider in config.yml.
 ```java
 public void onEnable() {
-    CoordinateOffset coordinateOffset = CoordinateOffset.getInstance();
-    coordinateOffset.registerCustomProviderClass("MyCustomOffsetProvider", new MyCustomOffsetProvider.Factory());
+    CoordinateOffset.api().registerOffsetProviderClass("MyCustomOffsetProvider", MyCustomOffsetProvider::deserialize);
 }
 ```
 
-### Implement your provider and a Factory for it
+Implement your provider and a `deserialize` function:
 ```java
+import com.jtprince.coordinateoffset.provider.*;
+
 public class MyCustomOffsetProvider extends OffsetProvider {
-    public MyCustomOffsetProvider(String name) {
+    public MyCustomOffsetProvider(String userDefinedProviderName) {
         super(name);
     }
 
     @Override
-    public @NotNull Offset getOffset(@NotNull OffsetProviderContext context) {
+    public Offset provideOffset(OffsetProviderContext context) {
         // Put your offset generation logic here. "context" provides a player, world, location, etc.
+        int x = /* ... */;
+        int z = /* ... */
         return new Offset(x, z);
+        return Offset.ZERO;
+        return Offset.random(12345); // Randomize each component between +/- the provided parameter
+        return Offset.align(x, z); // Round components to multiples of 16 (CO throws an exception if they aren't)
     }
 
-    public static class Factory implements OffsetProvider.ConfigurationFactory<MyCustomOffsetProvider> {
-        public @NotNull MyCustomOffsetProvider createProvider(
-                String name, CoordinateOffset plugin, ConfigurationSection providerConfig) throws IllegalArgumentException {
-            // Implement processing logic that instantiates your custom provider class here.
-            // "providerConfig" will contain the user's config.yml file section for this provider.
-            // If you don't want to offer any configuration, you can just pass-through like this:
-            return new MyCustomOffsetProvider(name);
-        }
+    public static MyCustomOffsetProvider deserialize(OffsetProviderConfig config) {
+        // Implement config parsing here. Or, to keep things simple with no config, just return.
+        return new MyCustomOffsetProvider(config.getUserDefinedProviderName());
+    }
+
+    @Override
+    public SequencedMap<String, *> serialize() {
+        // Implement the reverse of your deserialize logic here. If not parsing config, just return.
+        return new LinkedHashMap<String, Object>();
     }
 }
 ```
 
-### Apply your new provider
+Apply your new provider. It will not be active unless configured in the CoordinateOffset configuration.
 ```yaml
 # plugins/CoordinateOffset/config.yml
 defaultOffsetProvider: myCustomProvider
@@ -95,6 +126,3 @@ offsetProviders:
   myCustomProvider:
     class: MyCustomOffsetProvider
 ```
-
-## Full example
-A complete example plugin is at [`api-example`](https://github.com/joshuaprince/CoordinateOffset/tree/master/api-example).
