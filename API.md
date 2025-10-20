@@ -91,7 +91,7 @@ import com.jtprince.coordinateoffset.provider.*;
 
 public class MyCustomOffsetProvider extends OffsetProvider {
     public MyCustomOffsetProvider(String userDefinedProviderName) {
-        super(name);
+        super(userDefinedProviderName);
     }
 
     @Override
