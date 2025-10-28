@@ -36,14 +36,29 @@ An **"offset provider"** is a set of rules that tells CoordinateOffset how to ge
 Offset providers are configured in `plugins/CoordinateOffset/config.yml`. A provider does not have any effect until it is applied on a player.
 
 # Global Settings
-| Config | Description |
-| ------ | ----------- |
-| `fixCollision` | If true, the blocks listed (bamboo and dripstone) will be patched to have no server-side collision. This fixes a movement glitch near these blocks described in [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8). If false, the block will not be patched. It is strongly recommended to leave this enabled unless it causes problems, because disabling it makes moving through bamboo and dripstone extremely glitchy while an offset is applied. |
-| `bypassByPermission` | If true, players with the `coordinateoffset.bypass` permission will bypass all providers and see their real coordinates. If false, all players are subject to configured offset providers.<br><br>It may be useful to disable this while testing the plugin, since server operators have this permission by default. However, for a live server, you should really enable this and give the permission to admins so they can see where they are and use commands that take coordinates. |
-| `obfuscateWorldBorder` | If true, world border packets will be modified so that only nearby "border walls" can be determined. See [here](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations#world-border) for more details. :warning: **Only turn this off if you understand the implications - you might potentially leak real coordinates!** |
-| `obfuscateDebugPropertySubscriptions` | If true, [Minecraft debug properties](https://minecraft.wiki/w/Debug_property) that request extra server-side information will be blocked for all players who have an offset. Some properties like `MC_DEBUG_BRAIN` show data which includes real coordinates. The coordinates in these debug displays are not offsetted. :warning: **Only turn this off if you understand the implications.** |
-| `verbose` | Enables extra logging whenever the plugin generates an offset for a player. Use this to confirm which provider is being selected for a player, to debug overrides. |
-| `allowUnsafeResetOnDistantTeleport` | This option allows the use of `resetOnDistantTeleport` as a provider option in Random and ZeroAtLocation providers - see [here](https://github.com/joshuaprince/CoordinateOffset/wiki/resetOnDistantTeleport) for why it is considered unsafe. |
+### `bypassByPermission`
+If true, players with the `coordinateoffset.bypass` permission will bypass all providers and see their real coordinates. If false, all players are subject to configured offset providers.<br><br>It may be useful to disable this while testing the plugin, since server operators have this permission by default. However, for a live server, you should really enable this and give the permission to admins so they can see where they are and use commands that take coordinates.
+
+### `fixCollision`
+If true, the blocks listed (bamboo and dripstone) will be patched to have no server-side collision. This fixes a movement glitch near these blocks described in [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8). If false, the block will not be patched. It is strongly recommended to leave this enabled unless it causes problems, because disabling it makes moving through bamboo and dripstone extremely glitchy while an offset is applied.
+
+### `obfuscateWorldBorder`
+If true, world border packets will be modified so that only nearby "border walls" can be determined. See [here](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations#world-border) for more details. :warning: **Turning this off may leak coordinates.**
+
+### `obfuscateDebugPropertySubscriptions`
+If true, [Minecraft debug properties](https://minecraft.wiki/w/Debug_property) that request extra server-side information will be blocked for all players who have an offset. Some properties like `MC_DEBUG_BRAIN` show data which includes real coordinates. The coordinates in these debug displays are not offsetted. :warning: **Turning this off may leak coordinates.**
+
+### `verbose`
+Enables extra logging in the server console whenever the plugin generates an offset for a player. Use this to confirm which provider is being selected for a player, or to debug overrides.
+
+### `worldCoordinateScaleOverrides`
+A mapping of custom coordinate scales to apply to worlds. This option is not part of the default configuration; default scaling for the overworld and end dimensions is 1.0, nether is 8.0. Offsets are always divided by the scale provided here to ensure that portal travel lines up as expected. Example:
+
+```yaml
+worldCoordinateScaleOverrides:
+    world_nether: 1.0
+    "minecraft:overworld": 2.0
+```
 
 # Offset Provider Classes
 
@@ -79,13 +94,14 @@ The Zero at Location Offset Provider class generates an offset equal to the play
 | `minimumTeleportDistance` | integer | no | Defines the minimum distance in blocks that a player must teleport to have their offset regenerated. Defaults to 256 blocks. |
 
 # Applying Offset Providers
-After creating or configuring your Offset Providers, they will have no effect until you apply them. There are a few ways to do this:
+Offset providers have no effect until you apply them. There are a few ways to do this:
 
-### Default
-Unless otherwise specified, players will use the Offset Provider specified in `defaultOffsetProvider`.
+### `defaultOffsetProvider`
+Unless otherwise specified, the offset provider specified in `defaultOffsetProvider` will generate offsets for players.
 
-### Configuration Overrides
-You can optionally define a list of override rules in the configuration key `offsetProviderOverrides`. Overrides look like this:
+### `offsetProviderOverrides`
+You can define a list of **override rules** in the configuration key `offsetProviderOverrides`. Override rules look like this:
+
 ```yaml
 offsetProviderOverrides:
   - provider: constant
@@ -93,111 +109,20 @@ offsetProviderOverrides:
     world: world
   - provider: zeroAtLocation
     world: world_nether
-    playerUuid: 00000000-0000-0000-0000-000000000000
+    player: PlayerName
 ```
-Override rules are processed in the order they are listed in the config. The first override for which **all** optional keys match the offset context will be selected. If no overrides match, the default offset provider will be selected.
 
-| Rule Name | Effect |
-| --------- | ------ |
-| `provider` | **(Required)** Name of the provider configured in `offsetProviders` that any matches to this rule will use. |
-| `world` | Filter this rule to a specific world by name (e.g. `world`, `world_nether`, `world_the_end` by default) |
-| `playerUuid` | Filter this rule to only apply to a specific player. You can determine a player's UUID [here](https://mcuuid.net/). |
-| `permission` | Filter this rule to only apply players that have a specific permission node. It is **highly recommended** that you define your own permission nodes here with the naming convention `coordinateoffset.provider.something`, and then give those permissions nodes to their intended groups, rather than trying to use a permission node defined by another plugin. |
+Override rules are checked in the order they are listed in the config. The first override for which **all** optional keys match will be selected. If no override rule matches, the default offset provider will be selected.
 
-:warning: Some permission plugins allow permissions to have "context", such as only applying to players in a specific world. If you specify a permission node and give it to players, **do not add context to the permission**. You must use the `world` filter rule in an override to apply different offset providers in different worlds.
+| Rule Name | Example Values | Effect |
+| --------- | -------------- | ------ |
+| `provider` | `random`<br>`constant` | **(Required)** Name of the provider configured in `offsetProviders` that any matches to this rule will use. |
+| `world` | `world_nether`<br>`minecraft:the_end`<br>A world's UUID | Filter this rule to a specific world by name, key, or UUID. |
+| `player` | `PlayerName`<br>A player's UUID | Filter this rule to only apply to a specific player. You can determine a player's UUID [here](https://mcuuid.net/). |
+| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that has ["context"](https://luckperms.net/wiki/Context). |
 
-<details><summary>Why?</summary><br>
+<details><summary>Why no context in permissions?</summary><br>
 
-CoordinateOffset needs to calculate a new offset very early in the world-change process so that the server can start sending new chunks to the player. At the point these permission checks run, most permissions plugins have not yet updated their context for that player to the new world. That means that when we ask "does this player have permission X?", the answer will apply to the old world, but the offset we're calculating will apply to the new world. On the other hand, the `world` filter is correctly compared with the world the player is going *to*.
+CoordinateOffset calculates an new offset **before** a player changes worlds. If you give a player a permission node in only one world, and you use that permission node as an override rule, the rule will be checked in the world the player is coming _from_, but the offset will apply in the world the player is going _to_. If you understand this caveat, you may use context in your permissions. However, you're probably better off using a `world` filter in your override rule, since that will always match the world the player is going _to_.
 
 </details>
-
-### Examples
-Randomize everyone's offset in the Overworld and Nether, but display real coordinates in The End:
-```yaml
-defaultOffsetProvider: random
-offsetProviderOverrides:
-  - provider: disabled
-    world: world_the_end
-```
-
-Obfuscate most players' coordinates, but allow trusted players to see their real coordinates:
-```yaml
-defaultOffsetProvider: zeroAtLocation
-offsetProviderOverrides:
-  - provider: disabled
-    permission: coordinateoffset.provider.see_real_coords  # give this permission to the "Trusted" group
-```
-
-Only obfuscate coordinates for one player:
-```yaml
-defaultOffsetProvider: disabled
-offsetProviderOverrides:
-  - provider: random
-    playerUuid: 57d28dac-55f7-4584-97a7-7fb303c01a95
-```
-
-Give two opposing factions different offsets that players within the faction all share, but let everyone in the End see real coordinates:
-```yaml
-defaultOffsetProvider: random
-offsetProviderOverrides:
-  - provider: disabled  # must come first, otherwise the faction providers would always apply to members.
-    world: world_the_end
-  - provider: constant_factionA
-    permission: coordinateoffset.provider.factionA  # give this permission to Faction A
-  - provider: constant_factionB
-    permission: coordinateoffset.provider.factionB  # give this permission to Faction B
-offsetProviders:
-  disabled:
-    class: ConstantOffsetProvider
-    offsetX: 0
-    offsetZ: 0
-  constant_factionA:
-    class: ConstantOffsetProvider
-    offsetX: -30336
-    offsetZ: 14816
-    worldScaling:
-      world_nether: 0.125
-  constant_factionB:
-    class: ConstantOffsetProvider
-    offsetX: -89008
-    offsetZ: -36096
-    worldScaling:
-      world_nether: 0.125
-```
-
-
-# Using World Alignment
-One potential downside of obfuscating coordinates is that it can make multiworld scenarios difficult to navigate. For example, the Nether is commonly used for fast travel because one block of movement in the Nether will translate to eight blocks in the Overworld. Linking up Nether portals often involves coordinate conversions, by multiplying or dividing by 8.
-
-**World Alignment** is an optional provider configuration for `RandomOffsetProvider` and `ZeroAtLocationOffsetProvider`. It allows you to specify a list of world pairs that use linked coordinate systems. The default on each of these providers will behave predictably with the Vanilla behavior of the Overworld and Nether:
-```yaml
-    worldAlignment:
-      - world:world_nether:8
-```
-With this config, any player who enters `world_nether` while they already have an offset for `world` will receive an offset that is 1/8th of their offset in `world`. Likewise, any player who enters `world` while they already have an offset for `world_nether` will receive an offset that is 8 times larger than their offset in `world_nether`. This means that players are fully able to use any coordinate translation techniques on the coordinates that they see, as if the offset were not configured at all.
-
-:warning: Be sure to **disable** the provider's `resetOnWorldChange` setting, or world alignment will not work at all since the offsets do not persist across worlds.
-
-If you have multiple sets of worlds, or worlds using different names than the defaults, you can add any number of pairs to this list:
-```yaml
-    worldAlignment:
-      - spawnworld:spawnworld_nether:8
-      - premiumworld:premiumworld_nether:8
-```
-
-If you have worlds that link coordinates 1:1 (meaning that there is no scaling), you can use a scale factor of 1:
-```yaml
-    worldAlignment:
-      - world:world_parallel:1
-```
-
-If you use Multiverse-NetherPortals scaling, you can match different scaling factors per world. Note that you need to list all possible pairs of worlds that someone might travel between:
-```yaml
-    worldAlignment:
-      - world:world_nether:8
-      - world_nether:world_supernether:8
-      - world:world_supernether:64
-```
-
-:warning: Scale factors must be a power of two (1, 2, 4, 8, 16...).
