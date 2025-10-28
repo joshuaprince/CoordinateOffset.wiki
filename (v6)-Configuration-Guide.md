@@ -116,12 +116,12 @@ Override rules are checked in the order they are listed in the config. The first
 
 | Rule Name | Example Values | Effect |
 | --------- | -------------- | ------ |
-| `provider` | `random`<br>`constant` | **(Required)** Name of the provider configured in `offsetProviders` that any matches to this rule will use. |
+| `provider` | `random`<br>`constant` | **(Required)** Name of the provider configured in `offsetProviders`. Any offset generation that matches this rule will use this provider. |
 | `world` | `world_nether`<br>`minecraft:the_end`<br>A world's UUID | Filter this rule to a specific world by name, key, or UUID. |
-| `player` | `PlayerName`<br>A player's UUID | Filter this rule to only apply to a specific player. You can determine a player's UUID [here](https://mcuuid.net/). |
-| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that has ["context"](https://luckperms.net/wiki/Context). |
+| `player` | `PlayerName`<br>A player's UUID | Filter this rule to only apply to a specific player. UUID is strongly recommended over name since players can change their names at any time. You can determine a player's UUID [here](https://mcuuid.net/). |
+| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that has ["context"](https://luckperms.net/wiki/Context)*. |
 
-<details><summary>Why no context in permissions?</summary><br>
+<details><summary>*Why no context in permissions?</summary><br>
 
 CoordinateOffset calculates an new offset **before** a player changes worlds. If you give a player a permission node in only one world, and you use that permission node as an override rule, the rule will be checked in the world the player is coming _from_, but the offset will apply in the world the player is going _to_. If you understand this caveat, you may use context in your permissions. However, you're probably better off using a `world` filter in your override rule, since that will always match the world the player is going _to_.
 
