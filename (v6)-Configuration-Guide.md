@@ -68,7 +68,6 @@ The Constant Offset Provider class defines a static offset that all players shar
 | --- | ---- | -------- | ----------- |
 | `offsetX` | integer | yes | The X-component of the offset that will be created from this provider. |
 | `offsetZ` | integer | yes | The Z-component of the offset that will be created from this provider. |
-| `rememberChangesFromSetCommand` | boolean | no | If true, this provider will store offsets which were applied via `/offset set <x> <z> <player>`. A player who has been targeted with `/offset set` will **not** receive the constant offset. If you're not sure why this would be useful, leave this off. |
 
 :warning: **Both offset values MUST be evenly divisible by 16!** Offsets need to align with chunk boundaries.
 
