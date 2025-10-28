@@ -5,7 +5,7 @@ This guide describes how to configure CoordinateOffset to apply "offsets" to eac
 # TL;DR
 
 * The default plugin config **randomizes players' coordinates** the first time they join the server.
-* **Offsets never change** for any individual player in the default config. Read below to learn how to change this.
+* **Offsets never change** for any individual player in the default config. Use `regenerateOn` rules in the plugin configuration to make them change.
 * **Server operators bypass offsets** by default. Control this with permission `coordinateoffset.bypass`.
 
 # The Basics
