@@ -1,6 +1,6 @@
 This page gives several example `config.yml` recipes that achieve various obfuscation goals. You may paste these into your configuration as-is, or use them as guidance for setting your own offset providers and override rules.
 
-# General Tips
+## General Tips
 * **Always apply a different offset in the end dimension.** If you don't, someone can stand on the exit portal (which is always at true 0,0) and see their exact offset in the overworld. Consider how any custom worlds you have might allow for similar offset leaks.
 * Want to prevent players from sharing coordinates? Use a RandomOffsetProvider or multiple different ConstantOffsetProviders.
 * Want to break mods like waypoints and world maps? Use a RandomOffsetProvider with `regenerateOn` settings set to **true**.
