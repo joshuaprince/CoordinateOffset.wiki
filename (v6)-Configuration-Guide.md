@@ -73,24 +73,24 @@ The Constant Offset Provider class defines a static offset that all players shar
 
 ## RandomOffsetProvider
 The Random Offset Provider class generates a random offset for each player. This random offset can be kept constant for the same player, or re-rolled frequently to prevent coordinates from being useful.
-| Key | Type | Required | Description |
-| --- | ---- | -------- | ----------- |
-| `randomBound` | integer | yes | The maximum possible X or Z value of a randomly-generated offset. Offsets will be within the range `(-randomBound, randomBound)`. May not exceed 30 million in positive or negative directions. |
-| `regenerateOnJoin` | boolean | no | If true, each player's random offset will be re-rolled whenever they join the server. |
-| `regenerateOnDeath` | boolean | no | If true, each player's random offset will be re-rolled whenever they respawn after dying. |
-| `regenerateOnWorldChange` | boolean | no | If true, each player's random offset will be re-rolled whenever they enter a different world for any reason (e.g. using a portal, teleporting). |
-| `regenerateOnTeleport` | boolean | no | If true, each player's random offset will be re-rolled whenever they teleport within the same world over a distance greater than `minimumTeleportDistance`. |
-| `minimumTeleportDistance` | integer | no | Defines the minimum distance in blocks that a player must teleport to have their offset regenerated. Defaults to 256 blocks. |
+| Key | Default | Description |
+| --- | ------- | ----------- |
+| `randomBound` | 100000 | The maximum possible X or Z value of a randomly-generated offset. Offsets will be within the range `(-randomBound, randomBound)`. May not exceed 30 million in positive or negative directions. |
+| `regenerateOnJoin` | false | If true, each player's random offset will be re-rolled whenever they join the server. |
+| `regenerateOnDeath` | false | If true, each player's random offset will be re-rolled whenever they respawn after dying. |
+| `regenerateOnWorldChange` | false | If true, each player's random offset will be re-rolled whenever they enter a different world for any reason (e.g. using a portal, teleporting). |
+| `regenerateOnTeleport` | false | If true, each player's random offset will be re-rolled whenever they teleport within the same world over a distance greater than `minimumTeleportDistance`. |
+| `minimumTeleportDistance` | 256.0 | Defines the minimum distance in blocks that a player must teleport to have their offset regenerated.<br>:warning: You shouldn't set this below 100 — the effects of ender pearls and chorus fruit count as teleports, and it's jarring to have an offset change when someone uses these items. |
 
 ## ZeroAtLocationOffsetProvider
 The Zero at Location Offset Provider class generates an offset equal to the player's coordinates at the moment the offset is generated. This means that a player will see themselves somewhere near coordinates (0, 0) whenever the offset is regenerated, regardless of their real coordinates.
-| Key | Type | Required | Description |
-| --- | ---- | -------- | ----------- |
-| `regenerateOnJoin` | boolean | no | If true, each player's offset will be centered on their starting location whenever they join the server. |
-| `regenerateOnDeath` | boolean | no | If true, each player's offset will be centered on their spawn point whenever they respawn after dying. |
-| `regenerateOnWorldChange` | boolean | no | If true, each player's offset will be centered where they enter whenever they enter a different world for any reason (e.g. using a portal, teleporting). |
-| `regenerateOnTeleport` | boolean | no | If true, each player's offset will be centered on their destination whenever they teleport within the same world over a distance greater than `minimumTeleportDistance`. |
-| `minimumTeleportDistance` | integer | no | Defines the minimum distance in blocks that a player must teleport to have their offset regenerated. Defaults to 256 blocks. |
+| Key | Default | Description |
+| --- | ------- | ----------- |
+| `regenerateOnJoin` | false | If true, each player's offset will be centered on their starting location whenever they join the server. |
+| `regenerateOnDeath` | false | If true, each player's offset will be centered on their spawn point whenever they respawn after dying. |
+| `regenerateOnWorldChange` | false | If true, each player's offset will be centered where they enter whenever they enter a different world for any reason (e.g. using a portal, teleporting). |
+| `regenerateOnTeleport` | false | If true, each player's offset will be centered on their destination whenever they teleport within the same world over a distance greater than `minimumTeleportDistance`. |
+| `minimumTeleportDistance` | 256.0 | Defines the minimum distance in blocks that a player must teleport to have their offset regenerated.<br>:warning: You shouldn't set this below 100 — the effects of ender pearls and chorus fruit count as teleports, and it's jarring to have an offset change when someone uses these items. |
 
 # Applying Offset Providers
 Offset providers have no effect until you apply them. There are a few ways to do this:
@@ -118,10 +118,14 @@ Override rules are checked in the order they are listed in the config. The first
 | `provider` | `random`<br>`constant` | **(Required)** Name of the provider configured in `offsetProviders`. Any offset generation that matches this rule will use this provider. |
 | `world` | `world_nether`<br>`minecraft:the_end`<br>A world's UUID | Filter this rule to a specific world by name, key, or UUID. |
 | `player` | `PlayerName`<br>A player's UUID | Filter this rule to only apply to a specific player. UUID is strongly recommended over name since players can change their names at any time. You can determine a player's UUID [here](https://mcuuid.net/). |
-| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that has ["context"](https://luckperms.net/wiki/Context)*. |
+| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that has [context](https://luckperms.net/wiki/Context)*. |
 
 <details><summary>*Why no context in permissions?</summary><br>
 
-CoordinateOffset calculates an new offset **before** a player changes worlds. If you give a player a permission node in only one world, and you use that permission node as an override rule, the rule will be checked in the world the player is coming _from_, but the offset will apply in the world the player is going _to_. If you understand this caveat, you may use context in your permissions. However, you're probably better off using a `world` filter in your override rule, since that will always match the world the player is going _to_.
+> Context lets players have different permissions at different times. For example, a player could have a permission node set to true in the nether and false in the overworld.
+>
+> CoordinateOffset calculates an new offset **before** a player changes worlds. If you give a player a permission node in only one world, and you use that permission node as an override rule, the rule will be checked in the world the player is coming _from_, but the offset will apply in the world the player is going _to_.
+>
+> If you understand this caveat, you may use context in your permissions. However, you're probably better off using a `world` filter in your override rule, since that will always match the world the player is going _to_.
 
 </details>
