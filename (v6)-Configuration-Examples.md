@@ -91,7 +91,9 @@ offsetProviders:
     regenerateOnDeath: true
     regenerateOnWorldChange: true
     regenerateOnTeleport: true
-    minimumTeleportDistance: 0.0
+    # Even with max obfuscation, don't set this below 100.
+    # Ender pearl and chorus fruit effects count as teleports!
+    minimumTeleportDistance: 256.0
 ```
 
 ## Minimal Anti-Seed Cracking
