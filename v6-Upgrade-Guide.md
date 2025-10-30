@@ -40,7 +40,7 @@ This used to be a hidden configuration, `resetOnDistantTeleport`, that required 
 
 Keys `worldScaling` and `worldAlignment` are deleted from all offset provider classes. These keys helped align multiple worlds, for example, by lining up the overworld and nether so that their coordinates are still 1/8th of each other.
 
-Relative world scales are now determined automatically.
+**Relative world scales are now determined automatically.**
 
 If your world scales are custom or you use worlds beyond the standard overworld/nether/end, you may add `worldCoordinateScaleOverrides` at the root of config.yml as described in the [Configuration Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Configuration-Guide#worldcoordinatescaleoverrides). These are **not** automatically migrated from previous `worldScaling` or `worldAlignment` configs. This key is not included with the default config, you have to add it yourself if you need it.
 
@@ -50,3 +50,11 @@ The `offsetProviderOverrides` list now supports a wider range of inputs. General
 * `player` (previously `playerUuid`): Now supports player name or UUID.
 * `world`: Now supports world name (`world`), key (`minecraft:overworld`), or UUID.
 * `permission`: Unchanged.
+
+# New Commands: Manual Offset Changes
+
+There are now commands to change players' offsets immediately.
+* `/offset regenerate <PlayerName>`: Immediately calls on an offset provider to regenerate a player's offset.
+* `/offset set <x> <z> <PlayerName>`: Set a player's offset to a specific value.
+
+Read the [Commands Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions) for more details.
