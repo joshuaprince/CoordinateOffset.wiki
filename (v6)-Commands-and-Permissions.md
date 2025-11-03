@@ -4,7 +4,7 @@ This page describes the commands and permissions provided by CoordinateOffset.
 | ------- | ---------- | ------- |
 | `/offset`<br>`/offset query` | `coordinateoffset.query` | Print a player's own offset and real coordinates. |
 | `/offset query PlayerName` | `coordinateoffset.query.others` | Print someone else's offset and real coordinates. |
-| | `coordinateoffset.query.verbose` | See which offset provider generated an offset while running `/offset query`. |
+| | `coordinateoffset.query.verbose` | See which offset provider generated an offset while running `/offset query`. (Debug tool) |
 | `/offset regenerate` | `coordinateoffset.regenerate` | Immediately regenerate a player's own offset. |
 | `/offset regenerate PlayerName` | `coordinateoffset.regenerate.others` | Immediately regenerate someone else's offset. |
 | `/offset set <x> <z>` | `coordinateoffset.set` | Set a player's own offset to a specific value. |
@@ -24,7 +24,7 @@ The query command shows the command sender their own (or someone else's) coordin
 /offset query Player1  # show Player1's offset
 ```
 
-If offsets are not intended to be secret, `coordinateoffset.query` could be useful to give to players so that they can see their real coordinates.
+If offsets are not intended to be secret, `coordinateoffset.query` could be useful to grant to players so that they can see their real coordinates.
 
 Players with the permission `coordinateoffset.query.verbose` see one extra line when they run any of the query commands. The extra line shows which offset provider generated the offset. This is useful for debugging and making sure players are getting the offsets they should be getting.
 
@@ -39,9 +39,9 @@ The regenerate command forcibly runs an offset provider on a player again to cha
 ```
 
 The effects of `/offset regenerate` vary depending on which offset providers are configured and applied. 
-* A RandomOffsetProvider will always re-roll the player's offset. The new offset is saved in the player's data, so their previous random offset is lost.
-* A ZeroAtLocationOffsetProvider will always set the player's offset equal to their current real coordinates. The new offset is saved in the player's data, so their previous offset is lost.
-* A ConstantOffsetProvider won't do anything when regenerated. What more do you want from it? That's its job.
+* A ConstantOffsetProvider won't do anything when regenerated.
+* A RandomOffsetProvider re-rolls the player's offset. The new offset is saved in the player's persistent data and their previous random offset is lost.
+* A ZeroAtLocationOffsetProvider sets the player's offset equal to their current real coordinates. The new offset is saved in the player's persistent data and their previous offset is lost.
 
 Note that `/offset regenerate` **overrides any configured `regenerateOn` rules for the provider**. Even if all `regenerateOn*` options are set to false, this command will still work, and the previous offset will be lost.
 
@@ -57,7 +57,7 @@ The set command immediately sets a player's offset to a specified value.
 
 The next time the player joins the server, respawns, changes worlds, or teleports, **standard offset provider rules take effect again**. However, some offset providers may adopt the offset you specified. These are the rules:
 * `/offset set` only affects whichever offset provider generated the player's **_previous_** offset.
-* If the player's previous offset was from a `ConstantOffsetProvider`, the specified offset is **_ephemeral_**. Any join, respawn, world change, or teleport will cause the specified offset to return to the one configured in the constant provider.
+* If the player's previous offset was from a `ConstantOffsetProvider`, the specified offset is **_ephemeral_**. If the player joins, respawns, changes world, or teleports any distance, the specified offset will be lost and the configured offset will be restored.
 * If the player's previous offset was from a `RandomOffsetProvider` or `ZeroAtLocationOffsetProvider`, the specified offset is _**persistent**_ as it is adopted by the relevant provider. The specified offset will remain active on the player until an enabled `regenerateOn` rule takes effect.
   * If all `regenerateOn*` options are set to false, then the offset specified will stick with the player permanently.
   * If (for example) `regenerateOnDeath` is true, then the offset specified will be lost when the player dies and respawns.
