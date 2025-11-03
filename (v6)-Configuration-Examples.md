@@ -2,10 +2,10 @@ This page gives several example `config.yml` recipes that achieve various obfusc
 
 ## General Tips
 * **Always apply an offset in The End that isn't used in other worlds.** If you don't, someone can stand near the exit portal (which is always at true 0,0) and see their exact offset in the overworld. Consider how any other custom worlds might allow for similar offset leaks.
-* Want to prevent players from sharing coordinates? Use a RandomOffsetProvider or multiple different ConstantOffsetProviders.
-  * Want to avoid confusing players? Use a single ConstantOffsetProvider.
-* Want to break mods like waypoints and world maps? Use a RandomOffsetProvider or ZeroAtLocationOffsetProvider with `regenerateOn` settings set to **true**.
-  * Want to avoid breaking waypoint and world maps? Set all `regenerateOn` settings to **false**, or use a ConstantOffsetProvider.
+* **Want to prevent players from sharing coordinates?** Vary offsets between players. _Use a RandomOffsetProvider or multiple different ConstantOffsetProviders._
+  * **Want to avoid confusing players who share coordinates?** Give those players the same offset. _Use a single ConstantOffsetProvider._
+* **Want to break mods like waypoints and world maps?** Regenerate offsets frequently. _Use a RandomOffsetProvider or ZeroAtLocationOffsetProvider with `regenerateOn` settings set to **true**._
+  * **Want to avoid breaking waypoint and world maps?** Never change a player's offset. _Set all `regenerateOn` settings to **false**, or use a ConstantOffsetProvider._
 
 ## Consistent Offsets, Unique Per-Player (default config)
 * Make players unable to share coordinates to find points of interest or each other.
@@ -33,7 +33,7 @@ offsetProviders:
 ## Punish Player Deaths
 * Make coordinates consistent until the player dies.
 * Effectively erase a player's waypoint and world map data when they die.
-* Make in-game recovery compass items the only realistic way to find a death point.
+* Make in-game recovery compass items the only realistic way to track a death point.
 * Make players unable to share coordinates to find points of interest or each other.
 * Make coordinate leaks between players meaningless.
 ```yaml
@@ -68,7 +68,7 @@ offsetProviders:
   wilderness:
     class: ZeroAtLocationOffsetProvider
     regenerateOnJoin: false
-    regenerateOnDeath: false  # or true, if you want to change their spawn point every time and break mods
+    regenerateOnDeath: false  # or true, if you want to change their spawn point every time and break map/waypoint mods
     regenerateOnWorldChange: false
     regenerateOnTeleport: false
   disabled:
@@ -79,7 +79,7 @@ offsetProviders:
 
 ## Maximum Obfuscation
 * Make coordinates as useless as possible by making them change on every possible occasion.
-* Make in-game items like maps and compasses the only way to navigate.
+* Make in-game items like maps and compasses the only way to navigate consistently.
 * Make mods that provide waypoints and world maps completely useless.
 ```yaml
 defaultOffsetProvider: fullRandom
@@ -116,7 +116,7 @@ offsetProviders:
 ```
 
 ## Prevent Screenshot Coordinate Leaks
-* Make players aware of their own offset when requested.
+* Let players query their own offset and real coordinates.
 * Let players regenerate their own offset.
 * Prevent reverse-engineering of coordinates based on a screenshot (since everyone has their own offset that they control).
 ```yaml
