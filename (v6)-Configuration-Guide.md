@@ -28,6 +28,7 @@ There are many ways to apply and use offsets to achieve a goal for your server. 
 An **"offset provider"** is a set of rules that tells CoordinateOffset how to generate offsets for players. These providers include a "class", which describes the general behavior of the offset provider, and various parameters for that class. Here are the offset provider classes included with the plugin:
 
 * **ConstantOffsetProvider**: Always generates the same specific offset that is set in the configuration.
+* **PermissionOffsetProvider**: Checks for a formatted permission, such as `coordinateoffset.offset.-160.128`, to generate an offset.
 * **RandomOffsetProvider**: Generates a random offset, different for every player. This may be re-rolled on various occasions if the provider is configured to do so.
 * **ZeroAtLocationOffsetProvider**: Generates an offset centered on the player's location when the offset generates. This may be regenerated on various occasions if the provider is configured to do so.
 
@@ -71,7 +72,23 @@ The Constant Offset Provider class defines a static offset that all players shar
 
 Constant offsets scale to match the world's coordinate scale. For example, constant offsets applied in the nether will be divided by 8.0. To adjust this behavior, see [`worldCoordinateScaleOverrides`](#worldcoordinatescaleoverrides).
 
-:warning: **Both offset components MUST be evenly divisible by 16!** Offsets need to align with chunk boundaries. X- and Z-components in scaled offsets will be rounded to the nearest 16.
+Both offset components should be evenly divisible by 16. If they are not, they will be rounded to the nearest 16.
+
+## PermissionOffsetProvider
+The Permission Offset Provider class checks a player's permissions for a structured permission node, such as `coordinateoffset.offset.-160.128`, and applies an offset equal to the numbers found in that permission node.
+| Key | Default | Description |
+| --- | ------- | ----------- |
+| `prefix` | `coordinateoffset.offset` | The leading string in a permission node to check. Give a player the permission node starting with this prefix and ending with `.<x>.<z>` to set that player's offset. |
+
+Permissions should be managed by an external plugin such as [LuckPerms](https://luckperms.net/). :warning: **Do not assign [context](#permission-context) to any offset permissions\***.
+
+Offsets specified in a permission node scale to match the world's coordinate scale. For example, offsets applied in the nether will be divided by 8.0. To adjust this behavior, see [`worldCoordinateScaleOverrides`](#worldcoordinatescaleoverrides).
+
+Both offset components should be evenly divisible by 16. If they are not, they will be rounded to the nearest 16.
+
+If a player has no permission node matching the expected format, then the player will receive an offset of zero and a warning message will be printed in the console.
+
+If a player has *multiple* permission nodes with the configured prefix, such as `coordinateoffset.offset.-160.128` AND `coordinateoffset.offset.0.160`, one offset will be *arbitrarily* selected between them. A warning message will be printed in this situation. To properly control of offsets, always ensure every player has *exactly 1 permission node* with the selected prefix.
 
 ## RandomOffsetProvider
 The Random Offset Provider class generates a random offset for each player. This random offset can be kept constant for the same player, or re-rolled frequently to prevent coordinates from being useful.
@@ -124,14 +141,18 @@ Override rules are checked in the order they are listed in the config. The first
 | `provider` | `random`<br>`constant` | **(Required)** Name of the provider configured in `offsetProviders`. Any offset generation that matches this rule will use this provider. |
 | `world` | `world_nether`<br>`minecraft:the_end`<br>`8f431f7b-e055-41ce-a584-d2519db85f84` | Filter this rule to a specific world by name, key, or UUID. |
 | `player` | `PlayerName`<br>`b112bdf5-b4d3-4ec4-8368-5f8b07586c5d` | Filter this rule to only apply to a specific player. UUIDs are strongly recommended since players may change their names at any time. You can determine a player's UUID [here](https://mcuuid.net/). |
-| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that has [context](https://luckperms.net/wiki/Context)*. |
+| `permission` | `my.permission` | Filter this rule to only apply players that have a specific permission node. :warning: Do not use a permission node that is assigned to players with [context](#permission-context)*. |
 
-<details><summary>*Why no context in permissions?</summary><br>
+## Permission Context
 
-> Context lets players have different permissions at different times. For example, a player could have a permission node set to true in the nether and false in the overworld.
+<details><summary>*Why can't I set context in permissions?</summary><br>
+
+> [Context](https://luckperms.net/wiki/Context) lets players have different permissions at different times. For example, a player could have a permission node set to true in the nether and false in the overworld.
 >
 > CoordinateOffset calculates an new offset **before** a player changes worlds. If you give a player a permission node in only one world, and you use that permission node as an offset provider override rule, the rule will be checked in the world the player is coming _from_, but the offset will apply in the world the player is going _to_.
 >
-> If you understand this caveat, you may use context in your permissions. However, you're probably better off using a `world` filter in your override rule, since that will always match the world the player is going _to_.
+> If you understand this caveat, you may use context in your permissions. However, you're probably better off using one of the following:
+> * An offset provider override rule with a `world` filter, since that will always match the world the player is going _to_.
+> * Multiple separate PermissionOffsetProviders, one per world, with unique prefixes so you can give out permissions like `coordinateoffset.offset.overworld.160.-240`, `coordinateoffset.offset.nether.0.512`
 
 </details>
