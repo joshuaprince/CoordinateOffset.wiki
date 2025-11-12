@@ -50,6 +50,14 @@ Offset "reset" events are now called "regenerate" throughout the plugin. These k
 * `resetOnWorldChange` > `regenerateOnWorldChange`
 * `persistent` > `regenerateOnJoin` (inverted logic - `true` becomes `false` on upgrade to keep behavior the same)
 
+## Remove `persistenceKey`
+
+RandomOffsetProvider had a setting, `persistenceKey`, that allowed minor customization of how persistent offsets were stored.
+
+The v6+ pattern for storing persistent offsets uses the provider's name instead. Additionally, it only stores a single offset, which is scaled automatically to other worlds. The plugin will do its best to migrate any persistent offsets to the new format.
+
+Very few servers ([5 out of 50](https://bstats.org/plugin/bukkit/CoordinateOffset/19988)) use persistence at all, and while I can't see how many changed this key from "default" or needed multiple different keys, I suspect it was none. If my assumption is wrong and your persistent offsets were lost on update, please reach out and I'll do what I can to help.
+
 ## Add `regenerateOnTeleport`
 
 Offsets may now regenerate when a player teleports any distance within the same world. This affects RandomOffsetProvider and ConstantOffsetProvider classes.
@@ -82,3 +90,13 @@ Coordinate offsets have never been supported for Bedrock players who join the se
 ## Customizable messages
 
 Most messages sent to players can now be customized in the new `messages.yml`, automatically generated alongside `config.yml`.
+
+## API Changes
+
+If you use the CoordinateOffset API, a few things have changed. More details are available in the updated [API guide](https://github.com/joshuaprince/CoordinateOffset/wiki/API).
+
+Previously, `Offset` was a Java record. It could be created using `new Offset(x, z)`. Now, `Offset` is an interface and there are two subtypes: `ScalableOffset` and `FixedOffset`. To create offsets, instead of `new`, use factory methods on `Offset` such as `Offset.scalable(x, z)` or `Offset.fixed(x, z)`. Read the [API guide](https://github.com/joshuaprince/CoordinateOffset/wiki/API) for more information about how these two types of offset work.
+
+There are new API methods, `regenerateOffset` and `setOffset`, for immediately changing players' offsets in the same way that the two new respective commands work.
+
+Finally, the `OffsetProvider` class now allows an optional `onOffsetSetByCommand` callback to be overridden. It is executed whenever a player runs `/offset set` when the provider in question created the player's current offset. It is useful if your offset provider stores persistent data that commands should be able to manipulate.
