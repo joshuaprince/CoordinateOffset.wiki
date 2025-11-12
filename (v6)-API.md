@@ -59,7 +59,7 @@ CoordinateOffset has an adapter layer that allows multiple platforms (such as Pa
 ```java
 org.bukkit.entity.Player player = /* ... */;
 OffsetPlayer coPlayer = coApi.adaptPlayer(player);
-Offset offset = coApi.getOffset(coPlayer);
+FixedOffset offset = coApi.getOffset(coPlayer);
 ```
 
 Apply the offset to a Bukkit Location to determine which coordinates the player sees:
@@ -100,11 +100,11 @@ public class MyCustomOffsetProvider extends OffsetProvider {
     public Offset provideOffset(OffsetProviderContext context) {
         // Put your offset generation logic here. "context" provides a player, world, location, etc.
         int x = /* ... */;
-        int z = /* ... */
-        return new Offset(x, z);
+        int z = /* ... */;
+        return Offset.scalable(x, z);
         return Offset.ZERO;
-        return Offset.random(12345); // Randomize each component between +/- the provided parameter
-        return Offset.align(x, z); // Round components to multiples of 16 (CO throws an exception if they aren't)
+        return Offset.random(10000000); // Randomize each component between +/- the provided parameter
+        return Offset.align(x, z); // Round components to multiples of 8 chunks for ideal multiworld conversion
     }
 
     public static MyCustomOffsetProvider deserialize(OffsetProviderConfig config) {
@@ -120,6 +120,8 @@ public class MyCustomOffsetProvider extends OffsetProvider {
 }
 ```
 
+You might notice that there are two subclasses of Offset that you can return, `ScalableOffset` and `FixedOffset`. The difference between the two is how they handle <b>coordinate scaling</b> in worlds like the nether. In vanilla Minecraft, the nether's coordinates are 1/8th of the overworld's. To keep this rule intact, offsets in the nether should also be 1/8th of offsets in the overworld. Most Offset creation functions, including `Offset.scalable()`, return a `ScalableOffset` which automatically divides by the world's coordinate scale when a player receives the offset. If you want to precisely control offsets and ignore the world scale, return an `Offset.fixed()` instead. (Functions above, like `getOffset`, return a `FixedOffset` which represents the final resolved offset after it has been scaled to a world.)
+
 Apply your new provider. It will not be active unless configured in the CoordinateOffset configuration.
 ```yaml
 # plugins/CoordinateOffset/config.yml
@@ -130,7 +132,7 @@ offsetProviders:
 ```
 
 ## Regenerate a player's Offset
-You can force an immediate offset change that calls upon the server's configured offset providers to generate a new offset. This is the recommended way of changing a player's offset in place (as opposed to setting a specific offset with `setOffset`).
+You can force an immediate offset change that calls upon the server's configured offset providers to generate a new offset. This is the recommended way of changing a player's offset in place (as opposed to setting a specific offset with `setOffset`). The effects are nearly identical to running [`/offset regenerate`](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Commands-and-Permissions#offset-regenerate).
 ```java
 org.bukkit.entity.Player player = /* ... */;
 OffsetPlayer coPlayer = coApi.adaptPlayer(player);
@@ -143,7 +145,7 @@ if (regenerateResult.offsetChanged()) {
 The returned `OffsetChange` object is a container for both the player's previous offset, newly-regenerated offset, and the data associated with both (such as which offset provider selected the offset).
 
 ## Set a player's Offset directly
-You can also set a player's offset to a specific value.
+You can also set a player's offset to a specific value. The effects are nearly identical to running [`/offset set`](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Commands-and-Permissions#offset-set).
 
 :warning: This is not recommended for a simple reason: as soon as the player's offset _can_ change (when they teleport any distance, change worlds, or rejoin the server), the server's configured offset providers will take over again and undo the offset you applied.
 
