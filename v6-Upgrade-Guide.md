@@ -1,6 +1,6 @@
 A lot changed in CoordinateOffset version 6.0.0. If you used the plugin before November 2025, you were probably on v4 or even v3*. This guide explains what all changed and how it might affect you.
 
-_*or v5, but that one was only out for a week before v6. All the same guidance here applies._
+_*You might have used v5, in which case most (but not all) of this guide still applies._
 
 # Important Changes
 
@@ -20,6 +20,20 @@ _*or v5, but that one was only out for a week before v6. All the same guidance h
 
 * `debug`: Option removed. It wasn't intended for production use and caused bugs.
 * `obfuscateDebugPropertySubscriptions`: Option added for 1.21.9+ offset leakage.
+
+## Add PermissionOffsetProvider
+
+[PermissionOffsetProvider](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Configuration-Guide#permissionoffsetprovider) is a new built-in offset provider. It allows you to apply offsets to players by assigning them permission nodes, such as `coordinateoffset.offset.160.-400`.
+
+A PermissionOffsetProvider is included in the default configuration, but it will not be added if upgrading from v5 or below. To configure offsets with permissions, add the following to your configuration:
+```yaml
+offsetProviders:
+  permission:
+    class: PermissionOffsetProvider
+    prefix: coordinateoffset.offset
+```
+
+Then, apply this new offset provider (e.g. with `defaultOffsetProvider: permission`) and assign players permissions like `coordinateoffset.offset.160.-400`. Be sure to assign everyone exactly 1 permission of this format; players without a permission get a zero offset and players with more than one get an arbitrarily-selected one.
 
 ## Rename `resetOn`/`persistent` to `regenerateOn`
 
@@ -58,3 +72,9 @@ There are now commands to change players' offsets immediately.
 * `/offset set <x> <z> <PlayerName>`: Set a player's offset to a specific value.
 
 Read the [Commands Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions) for more details.
+
+# Other Changes
+
+## Bedrock players always bypass offsets
+
+Coordinate offsets have never been supported for Bedrock players joining the server through Geyser. Now, the plugin automatically detects Bedrock players and ensures offsets are not applied. If protecting the true coordinates of the world is important to you, you cannot use Geyser.
