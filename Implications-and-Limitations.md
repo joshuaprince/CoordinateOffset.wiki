@@ -4,9 +4,11 @@ Obfuscating coordinates has some implications that you need to be aware of befor
 The following plugins are known to be incompatible with CoordinateOffset:
 * **Anticheats** (Grim, Vulcan): Offsets are a hack that exists between the server and client. Anticheats detect hacks. You will probably get a lot of **false positives**. Legitimate players may face glitchy movement or be frozen entirely.
     * Recommendation: Turn off anticheat settings that cancel movement, and opt for reporting-only modes instead. Expect false reports and learn how to spot them. **ALWAYS test before deploying to production.**
-* **Geyser**: Offsets generally work with Bedrock players, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
-    * Workaround: Instead of installing Geyser as a plugin, run the [standalone](https://geysermc.org/download#standalone) Geyser process. From limited testing, this does not have the collision issue mentioned above, but support is firmly in an alpha stage.
-* **Distant Horizons**: LOD chunks have coordinates, but the coordinates are not translated. Therefore, this plugin is completely broken (for now). [#31](https://github.com/joshuaprince/CoordinateOffset/issues/31)
+* **Geyser** (Plugin): Offsets generally work with Bedrock players, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
+    * Offsets are automatically disabled for players using a Bedrock client. (v6.0.0+ only)
+    * Workaround: Instead of installing Geyser as a plugin, run the "standalone" Geyser process or install Geyser on Velocity. From limited testing, these Geyser instances do not have the collision issue mentioned above, but support is firmly "use at your own risk".
+* **Distant Horizons** (Plugin): LOD chunks have coordinates, but the coordinates are not translated. Therefore, this plugin is completely broken (for now). [#31](https://github.com/joshuaprince/CoordinateOffset/issues/31)
+    * The client mod should work as expected, but any offset change will result in misplaced LOD chunks.
 
 If you find another plugin to be incompatible with CoordinateOffset, please open a [bug report](https://github.com/joshuaprince/CoordinateOffset/issues/new?assignees=&labels=bug&projects=&template=bug_report.md&title=)!
 
@@ -22,8 +24,8 @@ It is **highly recommended** that you disable offsets for any players that have 
 Some client-side mods rely on coordinates being consistent. Be aware of the mods your players might be using that this plugin might break.
 * **Minimap/Waypoint mods (JourneyMap, Xaero's Minimap)**: If a player's offset changes, any waypoints they have saved will show up in the wrong place.
 * **World map mods (JourneyMap, Xaero's World Map)**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
-* **Chunk caching mods (Bobby, Farsight)**: If a player's offset changes, any chunks they have explored will either not show up, or will show up in the wrong place.
-    * **Workaround for Map and Chunk Caching mods**: If you are using the default `random` offset provider, enable `persistent` in the provider configuration. This will save each player's offset between sessions so that their apparent coordinates remain constant (and therefore these client mods behave as expected), but each player's offset is still unique (so coordinate sharing is still difficult). 
+* **Chunk caching mods (Bobby, Farsight, Distant Horizons)**: If a player's offset changes, any chunks they have explored will either not show up, or will show up in the wrong place.
+    * **Workaround for Map and Chunk Caching mods**: Avoid regenerating offsets.
 * **WorldEditCUI**: The packets that WorldEdit uses to communicate the current selection are not offsetted. The selection box will not appear correctly for any players who have an offset.
 
 # World Border
