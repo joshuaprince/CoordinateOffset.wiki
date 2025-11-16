@@ -1,3 +1,5 @@
+# This guide is for versions 5 and below; please see the updated [Configuration Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/Configuration-Guide)
+
 This guide describes how to configure CoordinateOffset to apply "offsets" to each player.
 
 # TL;DR
