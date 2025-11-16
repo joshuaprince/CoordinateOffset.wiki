@@ -1,4 +1,4 @@
-Obfuscating coordinates has some implications that you need to be aware of before enabling the plugin on your server.
+**:warning: Spoofing coordinates WILL break things :warning:**. You need to be aware of these implications and accept them before enabling the plugin on your server. Some of these implications are **unfixable**.
 
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
