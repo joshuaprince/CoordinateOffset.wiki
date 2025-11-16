@@ -1,6 +1,6 @@
 This guide describes how to configure CoordinateOffset to apply "offsets" to each player.
 
-**Want examples instead? Try [Configuration Examples](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Configuration-Examples).**
+**Want examples instead? Try [Configuration Examples](https://github.com/joshuaprince/CoordinateOffset/wiki/Configuration-Examples).**
 
 # TL;DR
 
