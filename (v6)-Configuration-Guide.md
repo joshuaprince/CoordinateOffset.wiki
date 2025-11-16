@@ -44,7 +44,7 @@ There are many ways to apply and use offsets to achieve a goal for your server. 
 
 ## Offset Providers
 
-An **"offset provider"** is a set of rules that tells CoordinateOffset how to generate offsets for players. These providers include a "class", which describes the general behavior of the offset provider, and various parameters for that class. Here are the offset provider classes included with the plugin:
+An **"offset provider"** is a set of rules that tells CoordinateOffset how to generate offsets for players. Each provider includes a "class", which describes the general behavior of the offset provider, and various parameters for that class. Here are the available offset provider classes included with the plugin:
 
 * **ConstantOffsetProvider**: Always generates the same specific offset that is set in the configuration.
 * **PermissionOffsetProvider**: Checks for a formatted permission, such as `coordinateoffset.offset.-160.128`, to generate an offset.
@@ -57,21 +57,33 @@ Offset providers are configured in `plugins/CoordinateOffset/config.yml`. A prov
 
 # Global Settings
 ### `bypassByPermission`
+_Default: `true`_
+
 If true, players with the `coordinateoffset.bypass` permission will bypass all providers and see their real coordinates. If false, all players are subject to configured offset providers.<br><br>It may be useful to disable this while testing the plugin, since server operators have this permission by default. However, for a live server, you should really enable this and give the permission to admins so they can see where they are and use commands that take coordinates.
 
 ### `fixCollision`
+_Default: `true` for both `bamboo` and `dripstone` subkeys_
+
 If true, the blocks listed (bamboo and dripstone) will be patched to have no server-side collision. This fixes a movement glitch near these blocks described in [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8). If false, the block will not be patched. It is strongly recommended to leave this enabled unless it causes problems, because disabling it makes moving through bamboo and dripstone extremely glitchy while an offset is applied.
 
 ### `obfuscateWorldBorder`
+_Default: `true`_
+
 If true, world border packets will be modified so that only nearby "border walls" can be determined. See [here](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations#world-border) for more details. :warning: **Turning this off may leak coordinates.**
 
 ### `obfuscateDebugPropertySubscriptions`
+_Default: `true`_
+
 If true, [Minecraft debug properties](https://minecraft.wiki/w/Debug_property) that request extra server-side information will be blocked for all players who have an offset. Some properties like `MC_DEBUG_BRAIN` show data which includes real coordinates. The coordinates in these debug displays are not offsetted. :warning: **Turning this off may leak coordinates.**
 
 ### `verbose`
+_Default: `false`_
+
 Enables extra logging in the server console whenever the plugin generates an offset for a player. Use this to confirm which provider is being selected for a player, or to debug overrides.
 
 ### `worldCoordinateScaleOverrides`
+_Default: Not included in `config.yml`_
+
 A mapping of custom coordinate scales to apply to worlds. This option is not part of the default configuration; default scaling for the overworld and end dimensions is 1.0, nether is 8.0. Offsets are always divided by the scale provided here to ensure that portal travel lines up as expected. Example:
 
 ```yaml
