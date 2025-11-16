@@ -5,16 +5,35 @@ This guide describes how to configure CoordinateOffset to apply "offsets" to eac
 # TL;DR
 
 * The default plugin config applies a **random offset to players' coordinates** the first time they join the server.
-* **Offsets never change** for any individual player in the default config. Use `regenerateOn` rules in the plugin configuration to make them change on certain occasions or [`/offset`](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions#offset-regenerate) commands to change them immediately.
+* In the default plugin config, **offsets never change** for any player. The plugin saves each player's random offset and does not regenerate it. Use `regenerateOn` rules in the plugin configuration to make them change on certain occasions or [`/offset`](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions#offset-regenerate) commands to change them immediately.
 * **Server operators bypass offsets** by default. Control this more finely by granting or revoking the permission `coordinateoffset.bypass`.
 
 # The Basics
 
 ## Offsets
 
-An **"offset"** is a specific shift of a player's X- and Z-coordinates.
+An **"offset"** is defined as the difference between a player's real coordinates and the coordinates the player sees. Offsets are vectors with `X` and `Z` components. Mathematically expressed:
 
-Offsets look like `[x=..., z=...]`. For example, a player named _Player1_ could have offset `[x=1600, z=-128]`. When _Player1_ joins the server, this is what they see:
+```math
+\begin{pmatrix}
+x \\
+z
+\end{pmatrix}_{O}
+=
+\begin{pmatrix}
+x \\
+z
+\end{pmatrix}_{R}
+-
+\begin{pmatrix}
+x \\
+z
+\end{pmatrix}_{F3}
+```
+
+`O` is a player's offset, `R` is the player's real coordinates, and `F3` is the coordinates the player sees if they open the F3 menu. This equation can of course be rearranged to show how to reconstruct real coordinates if both an offset and F3 coordinates are known. `Y` coordinates are unaffected by offsets.
+
+Offset vectors look like `[x=..., z=...]` in the plugin. For example, a player named _Player1_ could have offset `[x=1600, z=-128]`. When _Player1_ joins the server, this is what they see:
 
 * _Player1_ spawns at the Overworld spawn point, which is located at `(100, 100)`.
 * _Player1_ presses F3. They see that they are at `(-1500, 228)`.
