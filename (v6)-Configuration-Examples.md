@@ -2,7 +2,7 @@ This page gives several example `config.yml` recipes that achieve various obfusc
 
 ## General Tips
 * **Always apply an offset in The End that isn't used in other worlds.** If you don't, someone can stand near the exit portal (which is always at true 0,0) and see their exact offset in the overworld. Consider how any other custom worlds might allow for similar offset leaks.
-* **Want to prevent players from sharing coordinates?** Vary offsets between players. _Use a RandomOffsetProvider or multiple different ConstantOffsetProviders._
+* **Want to prevent players from sharing coordinates?** Vary offsets between players. _Use a RandomOffsetProvider or assign different offset permission nodes through a PermissionOffsetProvider._
   * **Want to avoid confusing players who share coordinates?** Give those players the same offset. _Use a single ConstantOffsetProvider._
 * **Want to break mods like waypoints and world maps?** Regenerate offsets frequently. _Use a RandomOffsetProvider or ZeroAtLocationOffsetProvider with `regenerateOn` settings set to **true**._
   * **Want to avoid breaking waypoint and world maps?** Never change a player's offset. _Set all `regenerateOn` settings to **false**, or use a ConstantOffsetProvider._
@@ -145,33 +145,17 @@ offsetProviders:
 * Make coordinate leaks between factions less impactful (but note that it's not hard for a dedicated griefer to reverse-engineer the system).
 * Allow mods like waypoints and world maps to still be fully functional.
 ```yaml
-defaultOffsetProvider: random
+defaultOffsetProvider: permission
 offsetProviderOverrides:
-- provider: disabled    # Put this first so everyone sees real coordinates in the end
+- provider: disabled
   world: world_the_end
-- provider: factionA
-  permission: my.server.faction.a
-- provider: factionB
-  permission: my.server.faction.b
-- provider: factionC
-  permission: my.server.faction.c
 offsetProviders:
+  permission:
+    class: PermissionOffsetProvider
+    prefix: coordinateoffset.offset
   disabled:
     class: ConstantOffsetProvider
     offsetX: 0
     offsetZ: 0
-  factionA:
-    class: ConstantOffsetProvider
-    offsetX: -558272  # generate your own random numbers here
-    offsetZ: -13584
-  factionB:
-    class: ConstantOffsetProvider
-    offsetX: 117984   # generate your own random numbers here
-    offsetZ: −469136
-  factionC:
-    class: ConstantOffsetProvider
-    offsetX: 282256   # generate your own random numbers here
-    offsetZ: 1454080
-  random:
-    class: RandomOffsetProvider
-    randomBound: 1000000
+```
+Give everyone in faction A a permission node like `coordinateoffset.offset.-558272.-13584`, faction B one like `coordinateoffset.offset.117984.−469136`, etc. Generate these numbers randomly and make sure they are evenly divisible by 16.
