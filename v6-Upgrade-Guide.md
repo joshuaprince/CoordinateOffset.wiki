@@ -31,7 +31,7 @@ Read the [Commands Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/
 
 ## Add PermissionOffsetProvider
 
-[PermissionOffsetProvider](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Configuration-Guide#permissionoffsetprovider) is a new built-in offset provider. It allows you to apply offsets to players by assigning them permission nodes, such as `coordinateoffset.offset.160.-400`.
+[PermissionOffsetProvider](https://github.com/joshuaprince/CoordinateOffset/wiki/Configuration-Guide#permissionoffsetprovider) is a new built-in offset provider. It allows you to apply offsets to players by assigning them permission nodes, such as `coordinateoffset.offset.160.-400`.
 
 A PermissionOffsetProvider is included in the default configuration, but it will not be added if upgrading from v5 or below. To configure offsets with permissions, add the following to your configuration:
 ```yaml
@@ -72,7 +72,7 @@ Keys `worldScaling` and `worldAlignment` are deleted from all offset provider cl
 
 **Relative world scales are now determined automatically.**
 
-If your world scales are custom or you use worlds beyond the standard overworld/nether/end, you may add `worldCoordinateScaleOverrides` at the root of config.yml as described in the [Configuration Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Configuration-Guide#worldcoordinatescaleoverrides). These are **not** automatically migrated from previous `worldScaling` or `worldAlignment` configs. This key is not included with the default config, you have to add it yourself if you need it.
+If your world scales are custom or you use worlds beyond the standard overworld/nether/end, you may add `worldCoordinateScaleOverrides` at the root of config.yml as described in the [Configuration Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/Configuration-Guide#worldcoordinatescaleoverrides). These are **not** automatically migrated from previous `worldScaling` or `worldAlignment` configs. This key is not included with the default config, you have to add it yourself if you need it.
 
 ## Expand provider override syntax
 
