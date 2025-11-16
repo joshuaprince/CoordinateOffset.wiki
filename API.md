@@ -3,7 +3,7 @@ CoordinateOffset offers an API so that other plugins can interact with it. With 
 * **Define your own offset providers** to customize exactly how offsets are applied
 * **Set and regenerate offsets** immediately
 
-**Prefer an example? Check out the [example-api-plugin](https://github.com/joshuaprince/CoordinateOffset/tree/ver/5.0/example-api-plugin) in this repository.**
+**Prefer an example? Check out the [example-api-plugin](https://github.com/joshuaprince/CoordinateOffset/tree/ver/6.0/example-api-plugin) in this repository.**
 
 # Getting Started
 Add the CoordinateOffset API dependency:
@@ -132,7 +132,7 @@ offsetProviders:
 ```
 
 ## Regenerate a player's Offset
-You can force an immediate offset change that calls upon the server's configured offset providers to generate a new offset. This is the recommended way of changing a player's offset in place (as opposed to setting a specific offset with `setOffset`). The effects are similar to running [`/offset regenerate`](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Commands-and-Permissions#offset-regenerate).
+You can force an immediate offset change that calls upon the server's configured offset providers to generate a new offset. This is the recommended way of changing a player's offset in place (as opposed to setting a specific offset with `setOffset`). The effects are similar to running [`/offset regenerate`](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions#offset-regenerate).
 ```java
 org.bukkit.entity.Player player = /* ... */;
 OffsetPlayer coPlayer = coApi.adaptPlayer(player);
@@ -147,7 +147,7 @@ The returned `OffsetChange` object is a container for both the player's previous
 ## Set a player's Offset directly
 You can also set a player's offset to a specific value.
 
-The effects are similar to running [`/offset set`](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Commands-and-Permissions#offset-set). One difference is that `/offset set` results in a call to `OffsetProvider#onOffsetSetByCommand`, but using `setOffset` does not make a similar call. Therefore, an offset provider cannot adopt an offset applied via `setOffset` as described in the [command documentation](https://github.com/joshuaprince/CoordinateOffset/wiki/(v6)-Commands-and-Permissions#offset-set).
+The effects are similar to running [`/offset set`](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions#offset-set). One difference is that `/offset set` results in a call to `OffsetProvider#onOffsetSetByCommand`, but using `setOffset` does not make a similar call. Therefore, an offset provider cannot adopt an offset applied via `setOffset` as described in the [command documentation](https://github.com/joshuaprince/CoordinateOffset/wiki/Commands-and-Permissions#offset-set).
 
 :warning: This method is not recommended for a simple reason: as soon as the player's offset _can_ change (when they teleport any distance, change worlds, or rejoin the server), the server's configured offset providers will take over again and undo the offset you applied.
 
