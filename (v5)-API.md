@@ -1,3 +1,5 @@
+# This guide is for versions 5 and below; please see the updated [API Guide](https://github.com/joshuaprince/CoordinateOffset/wiki/API)
+
 CoordinateOffset offers an API so that other plugins can interact with it. With it, you can:
 * **Get the current offset of a player** so your plugin can (for example) send meaningful coordinates in messages
 * **Define your own offset providers** to customize exactly how offsets are applied
