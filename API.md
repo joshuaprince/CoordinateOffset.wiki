@@ -78,7 +78,7 @@ org.bukkit.Location realLocation = offset.unapply(locationPlayerSees);
 ```
 
 ## Create your own Offset Provider
-To define offsets more flexibly than providers in config.yml, you can implement your own `OffsetProvider` class. A complete example is available [here](https://github.com/joshuaprince/CoordinateOffset/blob/ver/5.0/example-api-plugin/src/main/java/com/jtprince/coordinateoffset/example/ExampleOffsetProvider.java).
+To define offsets more flexibly than providers in config.yml, you can implement your own `OffsetProvider` class. A complete example is available [here](https://github.com/joshuaprince/CoordinateOffset/blob/ver/6.0/example-api-plugin/src/main/java/com/jtprince/coordinateoffset/example/ExampleOffsetProvider.java).
 
 Register your provider in your plugin's `onEnable`. You must pass a `deserialize` function (see example below) so that CoordinateOffset knows how to parse your provider in config.yml.
 ```java
