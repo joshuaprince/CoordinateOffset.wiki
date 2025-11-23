@@ -84,7 +84,7 @@ Enables extra logging in the server console whenever the plugin generates an off
 ### `worldCoordinateScaleOverrides`
 _Default: Not included in `config.yml`_
 
-A mapping of custom coordinate scales to apply to worlds. This option is not part of the default configuration; default scaling for the overworld and end dimensions is 1.0, nether is 8.0. Offsets are always divided by the scale provided here to ensure that portal travel lines up as expected. Example:
+A mapping of custom coordinate scales to apply to worlds. This option is not part of the default configuration; default scaling for the overworld and end dimensions is 1.0, nether is 8.0. Offsets are always divided by the scale provided here to ensure that portal travel lines up as expected. World names (`world`), keys (`minecraft:overworld`), and UUIDs are all valid keys in this section. Example:
 
 ```yaml
 worldCoordinateScaleOverrides:
