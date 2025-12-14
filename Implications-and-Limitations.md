@@ -12,7 +12,7 @@ The following plugins are known to be incompatible with CoordinateOffset:
 CoordinateOffset has special handling for the following plugins. Read carefully if you use any of them.
 * **Distant Horizons Support (_Plugin only!_)**: When the server sends level-of-detail (LOD) data via this plugin, CoordinateOffset v6.1.0+ adjusts the data as needed for proper functionality with the following caveats. _(If a player uses the mod, but the server plugin is not installed, then only the last bullet point applies.)_
     * Offset X and Z components must be a **multiple of 64** for the server to send LOD data.
-        * If a player has an offset that is not a multiple of 64, server-sent LOD data will be blocked and a warning will appear in the console.
+        * If a player has an offset that is not evenly divisible by 64, server-sent LOD data will be blocked and a warning will appear in the console.
         * The `offsetsAreMultiplesOfBlocks` configuration setting can help ensure offsets are multiples of 64. If set to `auto`, CoordinateOffset will detect when Distant Horizons Support is installed on the server and ensure _newly-generated_ offsets are compatible.
     * If a player's offset ever changes (via a `regenerateOn*` event, command, etc.), all LOD data the player has cached will become misplaced. The player must manually delete their cache located at `.minecraft/Distant_Horizons_server_data/<server name>` to fix misplaced LODs.
 
