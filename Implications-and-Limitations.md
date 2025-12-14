@@ -7,8 +7,14 @@ The following plugins are known to be incompatible with CoordinateOffset:
 * **Geyser** (Plugin): Offsets generally work with Bedrock players, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
     * Offsets are automatically disabled for players using a Bedrock client. (v6.0.0+ only)
     * Workaround: Instead of installing Geyser as a plugin, run the "standalone" Geyser process or install Geyser on Velocity. From limited testing, these Geyser instances do not have the collision issue mentioned above, but support is firmly "use at your own risk".
-* **Distant Horizons** (Plugin): LOD chunks have coordinates, but the coordinates are not translated. Therefore, this plugin is completely broken (for now). [#31](https://github.com/joshuaprince/CoordinateOffset/issues/31)
-    * The client mod should work as expected, but any offset change will result in misplaced LOD chunks.
+
+### Partially-Compatible Plugins
+CoordinateOffset has special handling for the following plugins. Read carefully if you use any of them.
+* **Distant Horizons Support (_Plugin only!_)**: When the server sends level-of-detail (LOD) data via this plugin, CoordinateOffset v6.1.0+ adjusts the data as needed for proper functionality with the following caveats. _(If a player uses the mod, but the server plugin is not installed, then only the last bullet point applies.)_
+    * Offset X and Z components must be a **multiple of 64** for the server to send LOD data.
+        * If a player has an offset that is not a multiple of 64, server-sent LOD data will be blocked and a warning will appear in the console.
+        * The `offsetsAreMultiplesOfBlocks` configuration setting can help ensure offsets are multiples of 64. If set to `auto`, CoordinateOffset will detect when Distant Horizons Support is installed on the server and ensure _newly-generated_ offsets are compatible.
+    * If a player's offset ever changes (via a `regenerateOn*` event, command, etc.), all LOD data the player has cached will become misplaced. The player must manually delete their cache located at `.minecraft/Distant_Horizons_server_data/<server name>` to fix misplaced LODs.
 
 If you find another plugin to be incompatible with CoordinateOffset, please open a [bug report](https://github.com/joshuaprince/CoordinateOffset/issues/new?assignees=&labels=bug&projects=&template=bug_report.md&title=)!
 
@@ -26,7 +32,6 @@ Some client-side mods rely on coordinates being consistent. Be aware of the mods
 * **World map mods (JourneyMap, Xaero's World Map)**: If a player's offset changes, the parts of the world they have mapped with a mod will show up in the wrong place.
 * **Chunk caching mods (Bobby, Farsight, Distant Horizons)**: If a player's offset changes, any chunks they have explored will either not show up, or will show up in the wrong place.
     * **Workaround for Map and Chunk Caching mods**: Avoid regenerating offsets.
-* **WorldEditCUI**: The packets that WorldEdit uses to communicate the current selection are not offsetted. The selection box will not appear correctly for any players who have an offset.
 
 # World Border
 Players receive world border packets as soon as they join the server. If those packets were offsetted like all the others, it would be easy to intercept those packets, do some math, and have a coordinate system relative to the border that is both consistent and shareable.
