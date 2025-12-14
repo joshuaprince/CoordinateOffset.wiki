@@ -76,6 +76,13 @@ _Default: `true`_
 
 If true, [Minecraft debug properties](https://minecraft.wiki/w/Debug_property) that request extra server-side information will be blocked for all players who have an offset. Some properties like `MC_DEBUG_BRAIN` show data which includes real coordinates. The coordinates in these debug displays are not offsetted. :warning: **Turning this off may leak coordinates.**
 
+### `offsetsAreMultiplesOfBlocks`
+_Default: `auto`_
+
+Offset X and Z components are rounded to the nearest multiple of this number of blocks before being applied. For example, setting this to 64 ensures that most offsets will be generated with values in the sequence `±0, 64, 128, 192...`. This value must be at least 16 and a power of 2 (such as 16, 32, 64, 128...). If set to `auto`, the following rules apply for deriving its value:
+* If [Distant Horizons Support](https://modrinth.com/plugin/distant-horizons-support) is installed on the server, then the value will be 64. (DHS sends 64-block sections, therefore offsets must be divisible by 64 for DHS to work; see [Implications and Limitations](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations) for more details)
+* Otherwise, the value will be 16.
+
 ### `verbose`
 _Default: `false`_
 
@@ -103,7 +110,7 @@ The Constant Offset Provider class defines a static offset that all players shar
 
 Constant offsets scale to match the world's coordinate scale. For example, constant offsets applied in the nether will be divided by 8.0. To adjust this behavior, see [`worldCoordinateScaleOverrides`](#worldcoordinatescaleoverrides).
 
-Both offset components should be evenly divisible by 16. If they are not, they will be rounded to the nearest 16.
+Both offset components will be rounded to the nearest `offsetsAreMultiplesOfBlocks`.
 
 ## PermissionOffsetProvider
 The Permission Offset Provider class checks a player's permissions for a structured permission node, such as `coordinateoffset.offset.-160.128`, and applies an offset equal to the numbers found in that permission node.
@@ -115,7 +122,7 @@ Permissions should be managed by an external plugin such as [LuckPerms](https://
 
 Offsets specified in a permission node scale to match the world's coordinate scale. For example, offsets applied in the nether will be divided by 8.0. To adjust this behavior, see [`worldCoordinateScaleOverrides`](#worldcoordinatescaleoverrides).
 
-Both offset components should be evenly divisible by 16. If they are not, they will be rounded to the nearest 16.
+Both offset components will be rounded to the nearest `offsetsAreMultiplesOfBlocks`.
 
 If a player has no permission node matching the expected format, then the player will receive an offset of zero and a warning message will be printed in the console.
 
