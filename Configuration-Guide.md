@@ -12,7 +12,7 @@ This guide describes how to configure CoordinateOffset to apply "offsets" to eac
 
 ## Offsets
 
-An **"offset"** is defined as the difference between a player's real coordinates and the coordinates the player sees. Offsets are vectors with `X` and `Z` components. Mathematically expressed:
+An **"offset"** is the difference between a player's real coordinates and the coordinates the player sees. Offsets are vectors with `X` and `Z` components. Mathematically expressed:
 
 ```math
 \begin{pmatrix}
@@ -37,7 +37,7 @@ Offset vectors look like `[x=..., z=...]` in the plugin. For example, a player n
 
 * _Player1_ spawns at the Overworld spawn point, which is located at `(100, 100)`.
 * _Player1_ presses F3. They see that they are at `(-1500, 228)`.
-* _Admin2_, who is an operator on the server, has no offset. _Admin2_ teleports to _Player1_. When _Admin2_ presses F3, the they see the "real" coordinates of the world: `(100, 100)`.
+* _Admin2_, who is an operator on the server, has no offset. _Admin2_ teleports to _Player1_. When _Admin2_ presses F3, they see the "real" coordinates of the world: `(100, 100)`.
 * _Player1_ and _Admin2_ both see the same world, and see each other. The only difference is the numbers they see in the F3 menu.
 
 There are many ways to apply and use offsets to achieve a goal for your server. Some goals rely on the exact offset remaining **secret**, either from the player or from all players.
