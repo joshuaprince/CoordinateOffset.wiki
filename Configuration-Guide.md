@@ -79,7 +79,7 @@ If true, [Minecraft debug properties](https://minecraft.wiki/w/Debug_property) t
 ### `offsetsAreMultiplesOfBlocks`
 _Default: `auto`_
 
-The X and Z components of offsets are rounded to the nearest multiple of this number of blocks before being applied. For example, setting this to 64 ensures that most offsets will be generated with values in the sequence `±0, 64, 128, 192...`. This value must be at least 16 and a power of 2 (such as 16, 32, 64, 128...). If set to `auto`, the following rules apply for deriving its value:
+The X and Z components of offsets are rounded to the nearest multiple of this number of blocks before being applied. For example, setting this to 64 ensures that offsets will be generated with values in the sequence `±0, 64, 128, 192...`. This value must be at least 16 and a power of 2 (such as 16, 32, 64, 128...). If set to `auto`, the following rules apply for deriving its value:
 * If [Distant Horizons Support](https://modrinth.com/plugin/distant-horizons-support) is installed on the server, then the value will be 64. (DHS sends 64-block sections, therefore offsets must be divisible by 64 for DHS to work; see [Implications and Limitations](https://github.com/joshuaprince/CoordinateOffset/wiki/Implications-and-Limitations) for more details)
 * Otherwise, the value will be 16.
 
