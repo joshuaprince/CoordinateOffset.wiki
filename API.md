@@ -17,8 +17,8 @@ repositories {
 dependencies {
     // Do not shade the API into your plugin.
     // Pick one option depending on which version you would like to target.
-    compileOnly("com.jtprince.coordinateoffset:coordinateoffset-api:v6.0.1")
-    compileOnly("com.jtprince.coordinateoffset:coordinateoffset-api:v6.0.2-SNAPSHOT")
+    compileOnly("com.jtprince.coordinateoffset:coordinateoffset-api:v6.1.0")
+    compileOnly("com.jtprince.coordinateoffset:coordinateoffset-api:v6.1.1-SNAPSHOT")
 }
 ```
 
