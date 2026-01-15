@@ -3,7 +3,9 @@
 # Incompatible Plugins
 The following plugins are known to be incompatible with CoordinateOffset:
 * **Anticheats** (Grim, Vulcan): Offsets are a hack that exists between the server and client. Anticheats detect hacks. You will probably get a lot of **false positives**. Legitimate players may face glitchy movement or be frozen entirely.
-    * Recommendation: Turn off anticheat settings that cancel movement, and opt for reporting-only modes instead. Expect false reports and learn how to spot them. **ALWAYS test before deploying to production.**
+    * Recommendation: Turn off anticheat settings that cancel movement, and opt for reporting-only modes instead. Expect false reports and learn how to spot them.
+    * Users have recommended **Themis** with a high "hack threshold" or in reporting-only mode.
+    * **ALWAYS test with an offset applied on yourself before deploying to production.**
 * **Geyser** (Plugin): Offsets generally work with Bedrock players, but when Geyser is installed as a plugin on your server, it will hook into the server code to fix block collisions. This collision-fixing code does not work well with CoordinateOffset, so Bedrock players' movement will be very buggy.
     * Offsets are automatically disabled for players using a Bedrock client. (v6.0.0+ only)
     * Workaround: Instead of installing Geyser as a plugin, run the "standalone" Geyser process or install Geyser on Velocity. From limited testing, these Geyser instances do not have the collision issue mentioned above, but support is firmly "use at your own risk".
