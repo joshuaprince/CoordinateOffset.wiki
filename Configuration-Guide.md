@@ -64,7 +64,7 @@ If true, players with the `coordinateoffset.bypass` permission will bypass all p
 ### `fixCollision`
 _Default: `true` for both `bamboo` and `dripstone` subkeys_
 
-If true, the blocks listed (bamboo and dripstone) will be patched to have no server-side collision. This fixes a movement glitch near these blocks described in [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8). If false, the block will not be patched. It is strongly recommended to leave this enabled unless it causes problems, because disabling it makes moving through bamboo and dripstone extremely glitchy while an offset is applied.
+If true, the respective block (bamboo and dripstone/sulfur spike) will be patched to have no server-side collision. This fixes a movement glitch near these blocks described in [#8](https://github.com/joshuaprince/CoordinateOffset/issues/8). If false, the block will not be patched. It is strongly recommended to leave this enabled unless it causes problems, because disabling it makes moving through bamboo, dripstone, and sulfur spikes extremely glitchy while an offset is applied.
 
 ### `obfuscateWorldBorder`
 _Default: `true`_
